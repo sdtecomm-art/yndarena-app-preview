@@ -552,7 +552,7 @@ select.input { appearance: none; background: transparent; }
 
 /* All products: back to the entrance, from inside the set. */
 .all-products { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; margin: calc(var(--safe-top) + 6px) var(--gut) 0; border-radius: 16px; border: 1px solid var(--c-line); background: var(--c-bone); font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--c-brown); }
-.home .app-head { padding-top: 8px; }
+.home .app-head { padding-top: calc(var(--safe-top) + 10px); }
 .auth .all-products { margin: 0 0 0 -4px; align-self: flex-start; }
 .entry-backdrop { display: none; }
 @media (min-width: 820px) and (min-height: 640px) {
@@ -1001,8 +1001,8 @@ button.g-row:active { opacity: .65; }
 .pkg .pkg-still { position: absolute; z-index: 3; left: calc(var(--w) * -.12); top: calc(var(--w) * -.22); width: calc(var(--w) * 1.24); height: auto; max-width: none; object-fit: contain; pointer-events: none; transition: opacity .25s ease; }
 .entry:not(.is-closed) .pkg .pkg-still { opacity: 0; }
 /* From the entrance to the app: the wordmark lingers, fades, then the paper lifts off the screen below. */
-.open-curtain { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--c-cream); pointer-events: none; animation: curtainOut 1.6s cubic-bezier(.4, 0, .2, 1) .7s both; }
-.open-curtain img { width: min(46%, 220px); height: auto; animation: curtainMark 1.2s ease-in-out .25s both; }
+.open-curtain { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--c-cream); pointer-events: none; animation: curtainOut .9s cubic-bezier(.4, 0, .2, 1) .25s both; }
+.open-curtain img { width: min(46%, 220px); height: auto; animation: curtainMark .6s ease-in-out both; }
 @keyframes curtainOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes curtainMark { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px) scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .open-curtain { animation-duration: .4s; animation-delay: 0s; } .open-curtain img { animation-duration: .3s; } }
@@ -1024,9 +1024,9 @@ button.g-row:active { opacity: .65; }
 .intro-fly { position: absolute; inset: 0; pointer-events: none; }
 .intro-fly .fly { position: absolute; width: auto; max-width: none; opacity: 0; will-change: transform, opacity, filter; }
 /* Same size and place as the wordmark on the curtain that follows, so the handoff is seamless. */
-.intro-mark { position: relative; z-index: 2; width: min(46%, 220px); height: auto; opacity: 0; animation: introMark 1.4s ease .7s both; }
+.intro-mark { position: relative; z-index: 2; width: min(46%, 220px); height: auto; opacity: 0; animation: introMark .9s ease .25s both; }
 @keyframes introMark { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
-.intro-skip { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--safe-bottom, 0px) + 18px); transform: translateX(-50%); font-family: var(--sans); font-size: 12px; letter-spacing: .08em; color: rgba(45, 36, 72, .5); animation: skipIn 1.2s ease 1s both; pointer-events: none; }
+.intro-skip { display: none !important;  position: absolute; z-index: 3; left: 50%; bottom: calc(var(--safe-bottom, 0px) + 18px); transform: translateX(-50%); font-family: var(--sans); font-size: 12px; letter-spacing: .08em; color: rgba(45, 36, 72, .5); animation: skipIn 1.2s ease 1s both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .intro-mark { animation-duration: .4s; animation-delay: 0s; } }
 
 /* Palette v13 (2026-11-29): white grounds, rosemary lilac, almost no brown. Wood stays brown where it is the product. */

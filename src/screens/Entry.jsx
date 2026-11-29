@@ -3,9 +3,10 @@ import { WORDMARK } from '../assets.js';
 import sprigSrc from '../media/package/yndarena-rosemary-sprig.webp';
 
 // The intro (owner, 2026-11-11): no box and no button. On the app's own paper, rosemary leaps toward the screen
-// while the wordmark settles softly in the middle; then the app shows through. A tap skips it.
+// while the wordmark settles softly in the middle; then the app shows through on its own, quickly (owner,
+// 2026-11-29: no “tap to skip”, nothing to touch).
 // The rosemary is the illustration from the packaging (Packaging_Yndarena.pdf).
-const TOTAL = 3900;
+const TOTAL = 2300;
 
 // [start x %, start y %, rotation°, length as % of screen height, delay ms]: a loose bunch around the middle.
 const SPRIGS = [
@@ -38,7 +39,7 @@ export default function Entry({ onOpenSet }) {
           { transform: `translate(calc(-50% + ${dx * 0.08}px), calc(-50% + ${dy * 0.08}px)) rotate(${rot + turn * 0.1}deg) scale(.7)`, opacity: 1, filter: 'blur(0px)', offset: 0.2 },
           { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.55}px)) rotate(${rot + turn * 0.6}deg) scale(${1 + (s - 1) * 0.5})`, opacity: 0.9, filter: 'blur(1px)', offset: 0.62 },
           { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot + turn}deg) scale(${s})`, opacity: 0, filter: 'blur(4px)' },
-        ], { duration: rnd(2500, 3000), delay, easing: 'cubic-bezier(.33, 0, .2, 1)', fill: 'both' });
+        ], { duration: rnd(1500, 1850), delay: delay * 0.45, easing: 'cubic-bezier(.33, 0, .2, 1)', fill: 'both' });
       });
     }
     const t = setTimeout(finish, reduce ? 900 : TOTAL);
@@ -52,7 +53,6 @@ export default function Entry({ onOpenSet }) {
         {SPRIGS.map((_, i) => <img key={i} className="fly" src={sprigSrc} alt="" draggable="false" />)}
       </div>
       <img className="intro-mark" src={WORDMARK} alt="" aria-hidden="true" />
-      <div className="intro-skip" aria-hidden="true">Tap to skip</div>
     </div>
   );
 }
