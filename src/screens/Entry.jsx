@@ -6,7 +6,7 @@ import sprigSrc from '../media/package/yndarena-rosemary-sprig.webp';
 // while the wordmark settles softly in the middle; then the app shows through on its own, quickly (owner,
 // 2026-11-29: no “tap to skip”, nothing to touch).
 // The rosemary is the illustration from the packaging (Packaging_Yndarena.pdf).
-const TOTAL = 2300;
+const TOTAL = 1950;
 
 // [start x %, start y %, rotation°, length as % of screen height, delay ms]: a loose bunch around the middle.
 const SPRIGS = [
