@@ -129,7 +129,6 @@ function AppScreen({ shared, setShared }) {
     return curtained(
       <Auth
         key="auth"
-        onAllProducts={nav.allProducts}
         onSignedIn={(kind, number) => {
           nav.resetAll();
           if (kind === 'returning') toast(`Welcome back to Home No. ${pad4(number)}.`);
@@ -142,7 +141,7 @@ function AppScreen({ shared, setShared }) {
 }
 
 const JOURNEYS = [
-  ['entry', 'Yndarena entrance and products'],
+  ['entry', 'The intro'],
   ['new', 'Sign up as a new Home'],
   ['returning', 'Sign in as a returning Home'],
   ['cook', 'Plan the week’s dinners'],
