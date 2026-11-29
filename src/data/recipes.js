@@ -274,7 +274,8 @@ export const DIETS = [
 export const AVOID = [
   ['beef', 'Beef'], ['pork', 'Pork'], ['shellfish', 'Shellfish'], ['fish', 'Fish'], ['gluten', 'Gluten'], ['dairy', 'Dairy'], ['egg', 'Eggs'], ['soy', 'Soy'], ['peanut', 'Peanuts'], ['sesame', 'Sesame'],
 ];
-export const TIMES = [[30, '30 min or less'], [45, 'Up to 45 min'], [999, 'Any']];
+// Suggested limits; “Custom” lets the person set their own (owner, 2026-11-29).
+export const TIMES = [[30, '30 min or less'], [45, 'Up to 45 min']];
 const DIET_OK = { all: ['meat', 'fish', 'vegetarian', 'vegan'], pescatarian: ['fish', 'vegetarian', 'vegan'], vegetarian: ['vegetarian', 'vegan'], vegan: ['vegan'] };
 
 export const byId = (id) => RECIPES.find((r) => r.id === id);

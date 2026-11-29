@@ -156,7 +156,12 @@ export function CookSetup() {
   const [people, setPeople] = useState(prev.people);
   const [diet, setDiet] = useState(prev.diet);
   const [avoid, setAvoid] = useState(prev.avoid);
-  const [maxTime, setMaxTime] = useState(prev.maxTime);
+  // A saved limit that isn't one of the suggestions is a custom one (an old “Any” becomes 60 min, which every dinner fits).
+  const startCustom = !TIMES.some(([v]) => v === prev.maxTime);
+  const [custom, setCustom] = useState(startCustom);
+  const savedCustom = prev.maxTime >= 999 ? 60 : prev.maxTime;
+  const [customMin, setCustomMin] = useState(startCustom ? savedCustom : 60);
+  const [maxTime, setMaxTime] = useState(startCustom ? savedCustom : prev.maxTime);
   const days = next7(today);
   const prevDays = activePlan(user, today)?.days.map((d) => d.date);
   const [picked, setPicked] = useState(() => new Set(prevDays || days.filter((d) => d.getUTCDay() >= 1 && d.getUTCDay() <= 5).map(iso)));
@@ -201,7 +206,17 @@ export function CookSetup() {
         <div className="g-types">{AVOID.map(([id, l]) => <Chip key={id} active={avoid.includes(id)} onClick={() => toggleAvoid(id)}>{l}</Chip>)}</div>
         <p className="small muted" style={{ marginTop: 8 }}>Check labels for allergies.</p>
         <div className="g-q">Time to cook</div>
-        <div className="g-types">{TIMES.map(([v, l]) => <Chip key={v} active={maxTime === v} onClick={() => setMaxTime(v)}>{l}</Chip>)}</div>
+        <div className="g-types">
+          {TIMES.map(([v, l]) => <Chip key={v} active={!custom && maxTime === v} onClick={() => { setCustom(false); setMaxTime(v); }}>{l}</Chip>)}
+          <Chip active={custom} onClick={() => { setCustom(true); setMaxTime(customMin); }}>Custom</Chip>
+        </div>
+        {custom && (
+          <div className="stepper" role="group" aria-label="Most minutes to cook" style={{ marginTop: 12 }}>
+            <button onClick={() => { const v = Math.max(15, customMin - 5); setCustomMin(v); setMaxTime(v); }} aria-label="Fewer minutes"><Icon name="minus" size={18} /></button>
+            <span aria-live="polite">Up to {customMin} min</span>
+            <button onClick={() => { const v = Math.min(180, customMin + 5); setCustomMin(v); setMaxTime(v); }} aria-label="More minutes"><Icon name="plus" size={18} /></button>
+          </div>
+        )}
         {pool < dates.length && <p className="small" style={{ marginTop: 18 }}>Only {pool} {pool === 1 ? 'dinner fits' : 'dinners fit'}. Pick fewer nights or loosen a filter.</p>}
         <Button block style={{ marginTop: 10 }} disabled={!dates.length || !pool} onClick={make}>{dates.length ? `Plan ${dates.length} ${dates.length === 1 ? 'dinner' : 'dinners'}` : 'Pick at least one night'}</Button>
       </div>
