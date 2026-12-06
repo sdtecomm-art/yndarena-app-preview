@@ -12,11 +12,11 @@ export const ACHIEVEMENTS = {
   'weeks-8': { group: 'Weekly rhythm', title: 'Eight weeks in a row', sub: 'Cooking at home is part of your week now.', badge: '8', tier: 'big' },
   'weeks-12': { group: 'Weekly rhythm', title: 'Twelve weeks in a row', sub: 'A whole season of dinners at home.', badge: '12', tier: 'big' },
   'weeks-26': { group: 'Weekly rhythm', title: 'Half a year at your table', sub: 'Twenty-six weeks in a row.', badge: '26', tier: 'big' },
-  'weeks-52': { group: 'Weekly rhythm', title: 'A year of dinners at home', sub: 'Fifty-two weeks in a row. Like Yndarena’s kitchen.', badge: '52', tier: 'grand' },
+  'weeks-52': { group: 'Weekly rhythm', title: 'A year of dinners at home', sub: 'Fifty-two weeks in a row.', badge: '52', tier: 'grand' },
   'family-first': { group: 'Family recipes', title: 'Your first family recipe', sub: 'Saved as it was written. Now it can join your week.', icon: 'note', tier: 'small' },
   'water-first': { group: 'Board care', title: 'Your first water test', sub: 'Now you know what your boards need.', icon: 'drop', tier: 'small' },
   oiled: { group: 'Board care', title: 'Your boards are oiled', sub: 'Both faces and all edges. They’ll thank you.', icon: 'hand', tier: 'small' },
-  'care-3': { group: 'Board care', title: 'Three water tests', sub: 'Boards cared for, test after test.', icon: 'drop', tier: 'big', reward: '20% off Yndarena board oil' },
+  'care-3': { group: 'Board care', title: 'Three water tests', sub: 'Boards cared for, test after test.', icon: 'drop', tier: 'big' }, // reward (20% off the oil) waits for the oil listing
   'gathering-first': { group: 'Gatherings', title: 'Your first gathering', sub: 'Everyone brought something to your table.', icon: 'people', tier: 'big' },
   'gift-first': { group: 'Gift dates', title: 'A date to remember', sub: 'We’ll remind you 21 and 10 days before.', icon: 'gift', tier: 'small' },
 };

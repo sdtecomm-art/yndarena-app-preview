@@ -72,5 +72,5 @@ const WHEN = {
   'weeks-4': 'Four weeks in a row. Also at 2, 8, 12 and 26.',
   'care-3': 'After three water tests.',
   'gathering-first': 'After the first gathering where guests brought something.',
-  'weeks-52': 'Fifty-two weeks in a row.',
+  'weeks-52': 'Three dinners a week, every week for a year.',
 };
