@@ -2,12 +2,15 @@ import { useNav } from '../nav.jsx';
 import { useStore } from '../store.jsx';
 import { TopBar, Button, Kicker, Icon, DemoNote, Sprig, useToast, ConfirmTap } from '../ui.jsx';
 import { fmtDate } from '../lib.js';
+import { useCelebrate } from '../celebrate.jsx';
+import { ACHIEVEMENTS, SHOWCASE } from '../achievements.js';
 
 export default function Profile({ onSignOut }) {
   const nav = useNav();
   const toast = useToast();
-  const { homeNo, email, account, update, state, today, resetDemo } = useStore();
+  const { homeNo, email, account, update, state, today, resetDemo, user, updateUser } = useStore();
   const offset = state.demo.dayOffset || 0;
+  const celebrate = useCelebrate();
   return (
     <>
       <TopBar title="Your Home" />
@@ -29,6 +32,10 @@ export default function Profile({ onSignOut }) {
           <div className="grow"><div>Notifications</div></div>
           <Icon name="chevron" size={18} />
         </button>
+        <button className="list-row" role="switch" aria-checked={user.sound !== false} onClick={() => updateUser((u) => { u.sound = u.sound === false; })}>
+          <div className="grow"><div>Sounds</div><div className="sub">A soft chime when you reach something</div></div>
+          <span className={'switch' + (user.sound !== false ? ' is-on' : '')} />
+        </button>
         <button className="list-row" onClick={onSignOut}>
           <div className="round-ico"><Icon name="back" size={18} /></div>
           <div className="grow"><div>Sign out</div></div>
@@ -40,6 +47,10 @@ export default function Profile({ onSignOut }) {
         <button className="list-row" onClick={() => nav.push('review')}>
           <div className="grow"><div>Review panel</div><div className="sub">What is real, simulated and pending in this preview</div></div>
           <Icon name="chevron" size={18} />
+        </button>
+        <button className="list-row" onClick={() => SHOWCASE.forEach((k) => celebrate({ key: k + Date.now(), ...ACHIEVEMENTS[k] }))}>
+          <div className="grow"><div>See the celebrations</div><div className="sub">Plays each achievement, one after another</div></div>
+          <Icon name="star" size={18} />
         </button>
         <div className="card card-pad" style={{ marginTop: 10 }}>
           <div className="small">Preview date: <strong style={{ fontWeight: 500, color: 'var(--c-black)' }}>{fmtDate(today, true)}</strong>{offset ? ` (${offset > 0 ? '+' : ''}${offset} days)` : ''}</div>

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { StoreProvider, useStore, DEMO_CODE, RETURNING_EMAIL } from './store.jsx';
 import { NavProvider, useNav, TABS, FULL } from './nav.jsx';
 import { ToastProvider, ToastHost, useToast, Icon, Kicker, Sprig, ConfirmTap, Button } from './ui.jsx';
-import { pad4 } from './lib.js';
+import { pad4, iso } from './lib.js';
+import { CelebrationProvider, useCelebrate } from './celebrate.jsx';
+import { qualified, achievementOf } from './achievements.js';
 import Auth from './screens/Auth.jsx';
 import Welcome from './screens/Welcome.jsx';
 import Home from './screens/Home.jsx';
@@ -95,12 +97,36 @@ function useOpenFromNotification(nav) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+// Achievements: what the Home qualifies for, compared with what it already earned. The first time (or for a Home
+// that existed before v16) everything already true is recorded silently, so nobody gets a pile of old celebrations.
+function useAchievements() {
+  const { user, updateUser, today, email } = useStore();
+  const celebrate = useCelebrate();
+  const keys = qualified(user, today, email);
+  const sig = keys.join('|');
+  useEffect(() => {
+    const earned = user.achievements;
+    const day = iso(today);
+    if (!earned) { updateUser((u) => { u.achievements = Object.fromEntries(keys.map((k) => [k, day])); }); return; }
+    const fresh = keys.filter((k) => !earned[k]);
+    if (!fresh.length) return;
+    updateUser((u) => { for (const k of fresh) u.achievements[k] = day; });
+    // One celebration at a time: the most significant of what just happened (the 4-week milestone over the week).
+    const rank = { grand: 3, big: 2, small: 1 };
+    const best = fresh.reduce((a, b) => ((rank[achievementOf(b).tier] || 0) >= (rank[achievementOf(a).tier] || 0) ? b : a));
+    celebrate({ key: best, ...achievementOf(best) });
+  }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+function Achievements() { useAchievements(); return null; }
+
 function Main({ onSignOut }) {
   const nav = useNav();
+  const { user } = useStore();
   useOpenFromNotification(nav);
   const openProfile = () => nav.push('profile');
   return (
-    <>
+    <CelebrationProvider sound={user.sound !== false}>
+      <Achievements />
       <div className="screens">
         {TABS.map((tab) =>
           nav.stacks[tab].map((route, i) => {
@@ -128,7 +154,7 @@ function Main({ onSignOut }) {
           ))}
         </nav>
       )}
-    </>
+    </CelebrationProvider>
   );
 }
 

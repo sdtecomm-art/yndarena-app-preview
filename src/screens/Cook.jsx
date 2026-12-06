@@ -296,10 +296,8 @@ export function CookedButton({ r }) {
     });
     if (done) { toast('Unmarked.'); return; }
     const count = before.count + 1, goal = before.goal;
-    const streak = count === goal ? before.streak + 1 : before.streak;
-    if (count === goal && MILESTONES.includes(streak)) toast(`${streak} weeks of cooking at home.`);
-    else if (count === goal) toast(`${goal} dinners this week. Your week counts.`);
-    else if (count < goal) toast(`${count} of ${goal} dinners this week.`);
+    if (count === goal) return; // the week and its milestones get a celebration, not a toast
+    if (count < goal) toast(`${count} of ${goal} dinners this week.`);
     else toast(`${count} dinners this week.`);
   };
   return done
