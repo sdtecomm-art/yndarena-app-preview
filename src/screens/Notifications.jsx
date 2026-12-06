@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { TopBar, Button, Icon, useToast, DemoNote } from '../ui.jsx';
-import { CATEGORIES, CATALOG, notifyOf, plan, whenLabel } from '../notify.js';
+import { CATEGORIES, CATALOG, EXTRAS, TIER, notifyOf, plan, whenLabel } from '../notify.js';
 import { pushSupport, askPermission, showTest } from '../push.js';
 import { DAY } from '../lib.js';
 
@@ -60,7 +60,17 @@ export default function Notifications() {
               <span className={'switch' + (n.cats[c.id] ? ' is-on' : '')} />
             </button>
           ))}
-          <p className="small muted" style={{ marginTop: 10 }}>Never between 9 PM and 8 AM, and never more than 2 a day.</p>
+          <p className="small muted" style={{ marginTop: 10 }}>At most one a day and four a week. Never between 9 PM and 8 AM. Gatherings aside, because someone is counting on them.</p>
+        </section>
+
+        <section className="notif-cats" aria-label="Extra reminders">
+          <div className="section-label"><span>Extra reminders · off unless you want them</span></div>
+          {EXTRAS.map(([id, label, sub]) => (
+            <button key={id} className="list-row" role="switch" aria-checked={!!n.extras[id]} onClick={() => set((x) => { x.extras = { ...x.extras, [id]: !x.extras[id] }; })}>
+              <div className="grow"><div>{label}</div><div className="sub">{sub}</div></div>
+              <span className={'switch' + (n.extras[id] ? ' is-on' : '')} />
+            </button>
+          ))}
         </section>
 
         <section className="notif-next" aria-label="Coming up">
@@ -87,7 +97,7 @@ export default function Notifications() {
 export function NotificationCatalog() {
   return (
     <ul className="notif-catalog">
-      {CATALOG.map((c) => <li key={c.id}><strong>{c.title}</strong><span>{c.body}</span><em>{CATEGORIES.find((x) => x.id === c.cat).label} · {c.when}</em></li>)}
+      {[...CATALOG].sort((a, b) => (TIER[a.id] || 9) - (TIER[b.id] || 9)).map((c) => <li key={c.id}><strong>{c.title}</strong><span>{c.body}</span><em>{TIER[c.id] === 1 ? 'Priority 1, always' : Math.floor(TIER[c.id]) === 2 ? 'Priority 2, on by default' : TIER[c.id] === 3 ? 'Extra, off by default' : 'In the app only, never pushed'} · {c.when}</em></li>)}
     </ul>
   );
 }

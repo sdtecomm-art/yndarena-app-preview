@@ -9,8 +9,7 @@ import { host } from './gatherings/sim.js';
 import { startInstant } from './gatherings/model.js';
 
 export const CATEGORIES = [
-  { id: 'cook', label: 'Dinners', sub: 'Planning, tonight’s dinner, prep ahead' },
-  { id: 'rhythm', label: 'Your weekly rhythm', sub: 'When a dinner or two keeps your weeks going' },
+  { id: 'cook', label: 'Dinners', sub: 'Tonight’s dinner, and planning on Sundays' },
   { id: 'care', label: 'Board care', sub: 'Water test due, oil pending' },
   { id: 'gifts', label: 'Gift dates', sub: '21 and 10 days before' },
   { id: 'gatherings', label: 'Gatherings', sub: 'Who is bringing what, and the day before' },
@@ -34,8 +33,22 @@ export const CATALOG = [
   { id: 'gather-3h', cat: 'gatherings', when: '3 hours before, only if something is still needed', title: '{left} things still needed', body: '{name} starts at {time}.', route: 'gathering' },
 ];
 
-export const DEFAULT_NOTIFY = { asked: false, permission: 'default', cats: { cook: true, rhythm: true, care: true, gifts: true, gatherings: true }, quiet: [21, 8] };
-export const notifyOf = (user) => ({ ...DEFAULT_NOTIFY, ...(user.notify || {}), cats: { ...DEFAULT_NOTIFY.cats, ...(user.notify?.cats || {}) } });
+// Priority (owner, 2026-12-06: too many notifications annoy, so they are ranked).
+// 1 = always worth it: someone depends on it, or it is the heart of the product.
+// 2 = on by default, inside the budget (gift dates first, then Sunday planning, then tonight's dinner). 3 = extras, off unless the person turns them on.
+// Milestones are never pushed: they show inside the app only.
+export const TIER = { 'gather-claim': 1, 'gather-24h': 1, 'gather-3h': 1, 'water-test': 1, 'oil-pending': 1, 'gift-21': 2, 'gift-10': 2, 'plan-week': 2.2, tonight: 2.4, shop: 3, prep: 3, cooked: 3, 'keep-week': 3, milestone: 0 };
+export const EXTRAS = [
+  ['shop', 'Shopping list ready', 'The day after you plan'],
+  ['prep', 'Prep ahead', 'The evening before, when a dinner has something to cut early'],
+  ['cooked', 'Did you make it?', 'The morning after, at most twice a week'],
+  ['keep-week', 'Keep your rhythm', 'Friday, when one more dinner would count the week'],
+];
+// Budget: one a day and four a week; gathering notes don't count (another person depends on them).
+export const BUDGET = { perDay: 1, perWeek: 4 };
+
+export const DEFAULT_NOTIFY = { asked: false, permission: 'default', cats: { cook: true, rhythm: true, care: true, gifts: true, gatherings: true }, extras: {}, quiet: [21, 8] };
+export const notifyOf = (user) => ({ ...DEFAULT_NOTIFY, ...(user.notify || {}), cats: { ...DEFAULT_NOTIFY.cats, ...(user.notify?.cats || {}), rhythm: true }, extras: { ...(user.notify?.extras || {}) } });
 
 // House rules, applied in this order:
 // 1. Category off: nothing from it. 2. Quiet hours (21:00 to 8:00): moved to 8:00, or dropped if no longer useful.
@@ -43,7 +56,7 @@ export const notifyOf = (user) => ({ ...DEFAULT_NOTIFY, ...(user.notify || {}), 
 // at most 5 a week. 5. Nothing for a date that has passed.
 const at = (date, h, m = 0) => new Date(fromIso(iso(date)).getTime() + (h * 60 + m) * 60000);
 const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ''));
-const PRIORITY = { gatherings: 0, care: 2, gifts: 3, cook: 1, rhythm: 4 };
+const PRIORITY = { gatherings: 0, care: 1, cook: 2, gifts: 3, rhythm: 4 };
 
 export function plan(user, today, email, now = Date.now()) {
   const n = notifyOf(user);
@@ -51,6 +64,7 @@ export function plan(user, today, email, now = Date.now()) {
   const add = (id, when, vars = {}, params = {}) => {
     const c = CATALOG.find((x) => x.id === id);
     if (!c || !n.cats[c.cat] || when.getTime() < now) return;
+    if (!TIER[id] || (TIER[id] === 3 && !n.extras[id])) return; // milestones never; extras only when chosen
     out.push({ key: `${id}|${when.toISOString()}|${vars.k || ''}`, id, cat: c.cat, at: when, title: fill(c.title, vars), body: fill(c.body, vars), route: c.route, params });
   };
   const horizon = 14;
@@ -124,23 +138,25 @@ export function plan(user, today, email, now = Date.now()) {
     }
     return x;
   }).sort((a, b) => a.at - b.at || PRIORITY[a.cat] - PRIORITY[b.cat]);
+  // Highest priority claims the budget first, then the earliest. A note that loses is dropped, not moved.
+  const ranked = [...shifted].sort((a, b) => TIER[a.id] - TIER[b.id] || a.at - b.at);
   const perDay = {}, perWeek = {}, kept = [], dropped = [];
-  for (const x of shifted) {
-    const d = iso(x.at), w = iso(new Date(x.at.getTime() - ((x.at.getUTCDay() + 6) % 7) * DAY));
-    const dayList = perDay[d] || (perDay[d] = []);
-    if (dayList.length >= 2 && x.cat !== 'gatherings') { dropped.push({ ...x, why: 'More than 2 that day' }); continue; }
-    if (x.cat === 'cook' || x.cat === 'rhythm') {
-      perWeek[w] = (perWeek[w] || 0) + 1;
-      if (perWeek[w] > 5) { dropped.push({ ...x, why: 'More than 5 dinner notes that week' }); continue; }
-    }
-    if (x.id === 'cooked' && kept.filter((k) => k.id === 'cooked' && iso(new Date(k.at.getTime() - ((k.at.getUTCDay() + 6) % 7) * DAY)) === w).length >= 2) { dropped.push({ ...x, why: 'At most 2 “Did you make it?” a week' }); continue; }
-    dayList.push(x); kept.push(x);
+  const wk = (d) => iso(new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY));
+  for (const x of ranked) {
+    if (x.cat === 'gatherings') { kept.push(x); continue; }
+    const d = iso(x.at), w = wk(x.at);
+    if ((perDay[d] || 0) >= BUDGET.perDay) { dropped.push({ ...x, why: 'Already one that day' }); continue; }
+    if ((perWeek[w] || 0) >= BUDGET.perWeek) { dropped.push({ ...x, why: 'Already four that week' }); continue; }
+    if (x.id === 'cooked' && kept.filter((k) => k.id === 'cooked' && wk(k.at) === w).length >= 2) { dropped.push({ ...x, why: 'At most 2 “Did you make it?” a week' }); continue; }
+    perDay[d] = (perDay[d] || 0) + 1; perWeek[w] = (perWeek[w] || 0) + 1; kept.push(x);
   }
+  kept.sort((a, b) => a.at - b.at);
   return { kept, dropped };
 }
 
 export const whenLabel = (d, today) => {
   const days = Math.round((fromIso(iso(d)) - fromIso(iso(today))) / DAY);
-  const t = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  const h = d.getUTCHours(), m = d.getUTCMinutes();
+  const t = `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`;
   return `${days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : fmtShort(d)} · ${t}`;
 };

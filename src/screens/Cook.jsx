@@ -165,7 +165,7 @@ function NudgeAsk() {
   return (
     <div className="nudge-ask">
       <div className="nudge-t">A nudge on cooking nights?</div>
-      <p className="small" style={{ margin: '4px 0 12px' }}>Tonight’s dinner at 4:30 PM, and a reminder to plan on Sundays. Never after 9 PM.</p>
+      <p className="small" style={{ margin: '4px 0 12px' }}>Tonight’s dinner at 4:30 PM, and a reminder to plan on Sundays at 10 AM. At most one a day.</p>
       <div className="row" style={{ gap: 8 }}>
         <Button small className="grow" onClick={async () => { const r = await askPermission(); done(r); toast(r === 'granted' ? 'Notifications are on.' : r === 'ios-install' ? 'On iPhone, add Yndarena to your Home Screen first.' : 'You can turn them on in Your Home.'); }}>Turn on</Button>
         <Button small variant="ghost" className="grow" onClick={() => done('default')}>Not now</Button>
