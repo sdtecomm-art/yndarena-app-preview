@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap } from '../ui.jsx';
+import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap, Sheet } from '../ui.jsx';
+import { FamilyView } from './Family.jsx';
 import { iso, fromIso, DAY } from '../lib.js';
 import { IS_PREVIEW } from '../data/links.js';
 import { rhythm, rhythmLine, cookedOn, MILESTONES } from '../rhythm.js';
@@ -16,7 +17,7 @@ import spineC from '../media/product/yndarena-board-spine-c.webp';
 const SPINE = { m: spineM, v: spineV, c: spineC };
 import {
   RECIPES, AISLES, BOARDS, BOARD_ORDER, STAPLES, SAFE, LEFTOVERS, DIETS, AVOID, TIMES,
-  byId, fits, pickDinners, ingText, qtyText, unitText, listQty,
+  byId, fits, pickDinners, ingText, qtyText, unitText, listQty, familyList,
 } from '../data/recipes.js';
 
 // Cook (v12): plan the week's dinners, get one shopping list, prep with the right board.
@@ -62,6 +63,7 @@ export default function Cook() {
       )}
       <div className="pad">
         <button className="cook-browse" onClick={() => nav.push('recipes')}><span>All dinners</span><Icon name="chevron" size={16} /></button>
+        <button className="cook-browse is-next" onClick={() => nav.push('family')}><span>Family recipes{familyList().length ? ` · ${familyList().length}` : ''}</span><Icon name="chevron" size={16} /></button>
       </div>
     </div>
   );
@@ -95,7 +97,7 @@ function RecipeRow({ r, onOpen, right }) {
       <span className={'cook-dot is-' + r.diet} aria-hidden="true" />
       <span className="grow">
         <span className="cook-row-t">{r.name}</span>
-        <span className="cook-row-s">{r.time} min</span>
+        <span className="cook-row-s">{r.family ? `Family recipe${r.time ? ` · ${r.time} min` : ''}` : `${r.time} min`}</span>
       </span>
       {right || <Icon name="chevron" size={16} />}
     </button>
@@ -110,6 +112,8 @@ function WeekPlan({ plan, people }) {
   const items = useMemo(() => shoppingItems(plan, people), [plan, people]);
   const have = cookOf(user).have || {};
   const toBuy = items.filter((i) => !i.staple && !have[i.key]).length;
+  const [swapIdx, setSwapIdx] = useState(null);
+  const useFamily = (idx, id) => { updateUser((u) => { u.cook.plan.days[idx].id = id; }); setSwapIdx(null); };
   const swap = (idx) => {
     const ids = plan.days.map((d) => d.id);
     const keep = ids.map((id, i) => (i === idx ? null : id));
@@ -117,6 +121,7 @@ function WeekPlan({ plan, people }) {
     const out = pickDinners(prefs, ids.length, seed, keep);
     if (!out[idx] || out[idx] === ids[idx]) { toast('No other dinner fits your choices.'); return; }
     updateUser((u) => { u.cook.plan.days[idx].id = out[idx]; });
+    setSwapIdx(null);
   };
   return (
     <section className="pad cook-week" aria-label="This week">
@@ -135,11 +140,18 @@ function WeekPlan({ plan, people }) {
               {r ? <RecipeRow r={r} onOpen={() => nav.push('recipe', { id: r.id, people })} right={<span />} /> : <div className="cook-row is-empty grow">Nothing fits. Change your choices.</div>}
               {r && cookedOn(user, d.date, r.id)
                 ? <span className="cook-done" aria-label="Cooked"><Icon name="check" size={18} /></span>
-                : <button className="cook-swap" aria-label={`Swap ${DOW_LONG[date.getUTCDay()]}’s dinner`} onClick={() => swap(i)}><Icon name="shuffle" size={18} /></button>}
+                : <button className="cook-swap" aria-label={`Swap ${DOW_LONG[date.getUTCDay()]}’s dinner`} onClick={() => (familyList().length ? setSwapIdx(i) : swap(i))}><Icon name="shuffle" size={18} /></button>}
             </div>
           );
         })}
       </div>
+      <Sheet open={swapIdx !== null} onClose={() => setSwapIdx(null)} title="Change this dinner">
+        <Button block variant="ghost" icon="shuffle" onClick={() => swap(swapIdx)}>Another Yndarena dinner</Button>
+        <div className="section-label" style={{ marginTop: 18 }}><span>From your family</span></div>
+        <div className="cook-rows">
+          {familyList().map((f) => <RecipeRow key={f.id} r={f} onOpen={() => useFamily(swapIdx, f.id)} right={<span />} />)}
+        </div>
+      </Sheet>
       <div className="cook-actions">
         <Button block onClick={() => nav.push('shopping')}>Shopping list · {toBuy} to buy</Button>
         <div className="row" style={{ gap: 8 }}>
@@ -298,6 +310,7 @@ export function CookedButton({ r }) {
 export function Recipe({ params }) {
   const r = byId(params.id);
   const [people, setPeople] = useState(params.people || 4);
+  if (r?.family) return <FamilyView r={r} spines={SPINE} Cooked={CookedButton} />;
   if (!r) return <><TopBar title="Recipe" /><p className="pad">This recipe is no longer in the app.</p></>;
   const scale = people / r.servings;
   const boards = BOARD_ORDER.filter((b) => r.prep[b]?.length);

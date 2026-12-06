@@ -18,6 +18,7 @@
 
 export const AISLES = [
   ['P', 'Produce'], ['M', 'Meat & seafood'], ['D', 'Dairy & eggs'], ['B', 'Bakery'], ['A', 'Pantry'], ['F', 'Frozen'], ['S', 'Spices & oils'],
+  ['O', 'For your family recipes'],
 ];
 export const BOARDS = {
   v: { name: 'Fruits & Vegetables', short: 'Vegetables board' },
@@ -278,7 +279,20 @@ export const AVOID = [
 export const TIMES = [[30, '30 min or less'], [45, 'Up to 45 min']];
 const DIET_OK = { all: ['meat', 'fish', 'vegetarian', 'vegan'], pescatarian: ['fish', 'vegetarian', 'vegan'], vegetarian: ['vegetarian', 'vegan'], vegan: ['vegan'] };
 
-export const byId = (id) => RECIPES.find((r) => r.id === id);
+// Family recipes (v15): the Home's own recipes, kept by the store and looked up here like Yndarena's, so they work
+// in the week plan, the shopping list, prep and notifications. Free-text ingredients go to their own aisle as
+// written (they can't be added up or scaled).
+let FAMILY = [];
+export function familyRecipe(f) {
+  return {
+    id: f.id, name: f.name, time: Number(f.time) || 0, servings: 4, diet: 'family', protein: 'family', contains: [], safe: null, family: true,
+    photo: f.photo || null, notes: f.notes || '', lines: f.ing || [], boards: f.boards || [],
+    ing: (f.ing || []).map((line) => [0, '', line, 'O']), prep: {}, ahead: [], steps: [],
+  };
+}
+export function setFamily(list) { FAMILY = (list || []).map(familyRecipe); }
+export const familyList = () => FAMILY;
+export const byId = (id) => RECIPES.find((r) => r.id === id) || FAMILY.find((r) => r.id === id);
 export function fits(r, prefs) {
   if (!DIET_OK[prefs.diet || 'all'].includes(r.diet)) return false;
   if (r.time > (prefs.maxTime || 999)) return false;

@@ -2,6 +2,7 @@
 // no real accounts, no Home counter, no emails, no purchases.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { pad4, todayDate, iso, DAY } from './lib.js';
+import { setFamily } from './data/recipes.js';
 
 const KEY = 'ynd-preview-v2';
 export const DEMO_CODE = '246810';
@@ -99,6 +100,7 @@ export function StoreProvider({ children }) {
   const value = useMemo(() => {
     const email = state.session?.email;
     const user = email ? state.users[email] : null;
+    setFamily(user?.cook?.family); // family recipes join the recipe lookup
     const account = email ? state.backend.accounts[email] : null;
     const updateUser = (fn) => update((d) => fn(d.users[d.session.email], d));
     const today = todayDate(state.demo.dayOffset || 0);

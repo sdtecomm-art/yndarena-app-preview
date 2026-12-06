@@ -1061,3 +1061,24 @@ button.g-row:active { opacity: .65; }
 .notif-catalog { list-style: none; padding: 0; margin: 8px 0 0; }
 .notif-catalog li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--c-line); font-size: 14px; }
 .notif-catalog em { font-style: normal; font-family: var(--sans); font-size: 11.5px; color: var(--c-taupe); }
+
+/* Family recipes (v15) */
+.cook-browse.is-next { margin-top: 0; border-top: 0; }
+.cook-dot.is-family { background: var(--c-violet); }
+.family { padding-bottom: 28px; }
+.family-empty { padding: 18px 0 4px; }
+.family-empty .body { margin-top: 8px; }
+.family-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.family-card { display: grid; gap: 8px; text-align: left; background: none; padding: 0; color: inherit; }
+.family-card img, .family-noimg { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; border: 1px solid var(--c-line); background: var(--c-lilac-soft); }
+.family-noimg { display: grid; place-items: center; color: var(--c-taupe); }
+.family-name { font-size: 16px; line-height: 1.25; color: var(--c-black); }
+.family-edit { padding-bottom: 32px; }
+.family-photo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; border: 1.5px dashed var(--c-line-strong); background: var(--c-lilac-soft); color: var(--c-taupe); cursor: pointer; overflow: hidden; }
+.family-photo > span { display: grid; justify-items: center; gap: 8px; font-family: var(--sans); font-size: 14px; }
+.family-photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.family-photo.has-photo { border-style: solid; aspect-ratio: auto; }
+.family-photo img { width: 100%; height: auto; display: block; }
+.textarea { resize: vertical; min-height: 90px; padding-top: 10px; line-height: 1.5; }
+.family-hero { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--c-line); }
+.family-spines { display: grid; gap: 8px; margin-top: 10px; }

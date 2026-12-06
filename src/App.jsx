@@ -13,6 +13,7 @@ import Guest from './screens/Guest.jsx';
 import Gifts from './screens/Gifts.jsx';
 import Profile from './screens/Profile.jsx';
 import Notifications from './screens/Notifications.jsx';
+import FamilyRecipes, { FamilyEdit } from './screens/Family.jsx';
 import Review from './screens/Review.jsx';
 import Entry from './screens/Entry.jsx';
 import { demoGathering } from './gatherings/sim.js';
@@ -56,6 +57,8 @@ function ScreenFor({ route, onSignOut, openProfile, root }) {
     case 'cook': return <Cook />;
     case 'cook-setup': return <CookSetup />;
     case 'recipes': return <Recipes />;
+    case 'family': return <FamilyRecipes />;
+    case 'family-edit': return <FamilyEdit params={p} />;
     case 'recipe': return <Recipe params={p} />;
     case 'shopping': return <Shopping />;
     case 'prep': return <Prep />;
@@ -73,7 +76,7 @@ function ScreenFor({ route, onSignOut, openProfile, root }) {
 }
 
 // A tapped notification opens the app at #open=<json>: go straight to that screen.
-const ROUTE_TAB = { 'cook-setup': 'cook', shopping: 'cook', recipe: 'cook', prep: 'cook', cook: 'cook', 'water-test': 'home', 'oil-guide': 'home', care: 'home', gifts: 'gifts', gathering: 'gatherings' };
+const ROUTE_TAB = { family: 'cook', 'cook-setup': 'cook', shopping: 'cook', recipe: 'cook', prep: 'cook', cook: 'cook', 'water-test': 'home', 'oil-guide': 'home', care: 'home', gifts: 'gifts', gathering: 'gatherings' };
 function useOpenFromNotification(nav) {
   useEffect(() => {
     const go = () => {

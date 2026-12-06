@@ -19,7 +19,7 @@ export const CATEGORIES = [
 export const CATALOG = [
   { id: 'plan-week', cat: 'cook', when: 'Sunday 10:00, if next week has no plan', title: 'Plan the week’s dinners', body: 'Two minutes now, one shopping list for the week.', route: 'cook-setup' },
   { id: 'shop', cat: 'cook', when: 'The day after planning, 11:00, if the list still has items to buy', title: 'Your shopping list is ready', body: '{n} things for {d} dinners, sorted by aisle.', route: 'shopping' },
-  { id: 'tonight', cat: 'cook', when: 'Each planned night, 16:30', title: 'Tonight: {recipe}', body: '{time} min. {boards}', route: 'recipe' },
+  { id: 'tonight', cat: 'cook', when: 'Each planned night, 16:30', title: 'Tonight: {recipe}', body: '{mins}{boards}', route: 'recipe' },
   { id: 'prep', cat: 'cook', when: 'The evening before a dinner with prep-ahead steps, 19:30', title: 'Five minutes for tomorrow', body: '{task}', route: 'prep' },
   { id: 'cooked', cat: 'rhythm', when: 'The morning after a planned dinner not marked as cooked, 9:30 (at most twice a week)', title: 'Did you make the {recipe}?', body: 'Mark it as cooked to keep your week.', route: 'recipe' },
   { id: 'keep-week', cat: 'rhythm', when: 'Friday 17:00, if the week is 1 or 2 dinners short and you have a run of weeks', title: 'One dinner keeps your rhythm', body: '{weeks} weeks in a row. {left} more dinner this week counts it.', route: 'cook' },
@@ -89,7 +89,7 @@ export function plan(user, today, email, now = Date.now()) {
     for (const day of p.days) {
       const r = byId(day.id); if (!r) continue;
       const date = fromIso(day.date);
-      add('tonight', at(date, 16, 30), { recipe: r.name.split(' with ')[0], time: r.time, boards: r.prep.m?.length ? 'Vegetables first, then the Meat & Fish board.' : 'All on the Fruits & Vegetables board.', k: day.date }, { id: r.id, people });
+      add('tonight', at(date, 16, 30), { recipe: r.name.split(' with ')[0], mins: r.family || !r.time ? '' : `${r.time} min. `, boards: r.family ? 'From your family recipes.' : r.prep.m?.length ? 'Vegetables first, then the Meat & Fish board.' : 'All on the Fruits & Vegetables board.', k: day.date }, { id: r.id, people });
       if (r.ahead?.length) add('prep', at(new Date(date.getTime() - DAY), 19, 30), { task: `${r.ahead[0]} For ${r.name.split(' with ')[0].toLowerCase()}.`, k: day.date });
       const cooked = (user.cook.cooked || []).some((c) => c.date === day.date && c.id === r.id);
       if (!cooked) add('cooked', at(new Date(date.getTime() + DAY), 9, 30), { recipe: r.name.split(' with ')[0].toLowerCase(), k: day.date }, { id: r.id, people });
