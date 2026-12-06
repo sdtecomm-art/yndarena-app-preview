@@ -1034,3 +1034,30 @@ button.g-row:active { opacity: .65; }
 .app, .device, .screen { background: #fff; }
 .toast { background: #2c2736; }
 .link { text-decoration-color: rgba(91, 61, 143, .45); }
+
+/* Weekly rhythm (v14) */
+.rhythm { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--c-lilac-soft); border: 1px solid var(--c-line); }
+.rhythm-dots { display: flex; gap: 6px; }
+.rhythm-dots span { width: 12px; height: 12px; border-radius: 6px; border: 1.5px solid var(--c-violet); background: transparent; }
+.rhythm-dots span.on { background: var(--c-violet); }
+.rhythm-t { font-size: 16.5px; color: var(--c-black); }
+.rhythm-s { font-family: var(--sans); font-size: 12.5px; color: var(--c-taupe); margin-top: 2px; }
+.cook-done { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-violet); }
+.rhythm-line { margin: 6px 0 0; color: var(--c-taupe); }
+
+/* Notifications (v14) */
+.notif { padding-bottom: 28px; }
+.notif-device { padding: 16px; border-radius: 16px; background: var(--c-lilac-soft); border: 1px solid var(--c-line); margin-top: 6px; }
+.notif-steps { margin: 10px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
+.notif-cats { margin-top: 18px; }
+.notif-next { margin-top: 22px; }
+.notif-list { list-style: none; margin: 10px 0 12px; padding: 0; }
+.notif-list li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--c-line); }
+.notif-when { font-family: var(--sans); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--c-taupe); }
+.notif-t { font-size: 16px; color: var(--c-black); }
+.notif-b { font-size: 14px; color: var(--c-brown); }
+.nudge-ask { margin-bottom: 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--c-violet); background: #fff; }
+.nudge-t { font-size: 17px; color: var(--c-black); }
+.notif-catalog { list-style: none; padding: 0; margin: 8px 0 0; }
+.notif-catalog li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--c-line); font-size: 14px; }
+.notif-catalog em { font-style: normal; font-family: var(--sans); font-size: 11.5px; color: var(--c-taupe); }

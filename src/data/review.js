@@ -3,6 +3,9 @@
 export const REVIEW = {
   updated: '2026-11-02',
   scope: [
+    'v14 recurrence (2026-12-06): “Cooked it” on every recipe; a weekly rhythm (3 dinners cooked in a week, Monday to Sunday) with the run of weeks, on Cook and as one line on the Home. Milestones at 2, 4, 8, 12, 26 and 52 weeks, in plain words. Nothing daily.',
+    'Push notifications: 14 kinds in 5 groups (dinners, weekly rhythm, board care, gift dates, gatherings), listed in full below. Rules: one switch per group, never 9 PM to 8 AM (moved to 8 AM), at most 2 a day, at most 5 dinner notes a week, at most 2 “Did you make it?” a week. Your Home → Notifications shows the next two weeks, worked out from the Home’s own plan, care and dates. Permission is asked once, right after the first week is planned.',
+    'iPhone and Samsung: the app installs to the Home Screen (manifest, icons, service worker that receives pushes and opens the right screen when one is tapped). iPhone shows web pushes only from iOS 16.4 and only once added to the Home Screen; the Notifications screen explains the 3 steps. Android/Samsung works in Chrome and Samsung Internet. “Send a test” shows a real notification on the device.',
     'The “All products” button is gone from the Home, the sign-in screen and Your Home (owner, 2026-11-29): there is one product for now. The intro plays when the app opens, about 2 seconds (the wordmark fades by itself before the app shows), and moves on by itself (no “Tap to skip”, owner 2026-11-29); on desktop, “The intro” in the journeys list replays it.',
     'Palette v13 (2026-11-29), same as the website: white grounds (sections a white with a faint lilac), rosemary lilac for soft accents and selected states, deep rosemary violet only for primary buttons, switches and the active tab, paragraph text a lilac-tinted dark gray, small details a lilac gray. Paper texture removed. Wood stays brown only where it is the product (board spines). Text and button colors pass WCAG AA on white and on the light lilac.',
     'Intro (owner, 2026-11-11): the gift box was removed. The app opens on its own paper: rosemary from the packaging illustration leaps toward the screen while the wordmark settles in the middle, then the wordmark fades and the app shows through (about 4 s; a tap skips it). No story, no button. The box files stay in the repository, unused.',
@@ -34,6 +37,7 @@ export const REVIEW = {
     'Share uses the phone’s share sheet or copies the link. “You opened Share update” records only that the host opened it, not that anyone received or read it.',
   ],
   pending: [
+    'Sending real pushes: a small server with the planner rules (src/notify.js), VAPID keys for web push, and a daily job. For the App Store and Google Play: wrap this same app with Capacitor and send through Firebase Cloud Messaging (APNs for iPhone, FCM for Android), with an Apple Developer account (99 USD a year) and a Google Play account (25 USD once).',
     'Two short videos: How Gatherings works and How Gifts works (about a minute each).',
     'A real backend for gatherings (accounts for hosts, public guest endpoint, conditional writes or transactions for reservations, secure manage tokens), then a test with two separate devices.',
     'Push notification and email providers, with the device permission for push, the 24-hour and 3-hour jobs and idempotent sending.',

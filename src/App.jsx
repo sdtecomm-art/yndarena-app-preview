@@ -12,6 +12,7 @@ import Gatherings, { GatheringNew, GatheringHost } from './screens/Gatherings.js
 import Guest from './screens/Guest.jsx';
 import Gifts from './screens/Gifts.jsx';
 import Profile from './screens/Profile.jsx';
+import Notifications from './screens/Notifications.jsx';
 import Review from './screens/Review.jsx';
 import Entry from './screens/Entry.jsx';
 import { demoGathering } from './gatherings/sim.js';
@@ -65,13 +66,35 @@ function ScreenFor({ route, onSignOut, openProfile, root }) {
     case 'water-test': return <WaterTest params={p} />;
     case 'oil-guide': return <OilGuide />;
     case 'profile': return <Profile onSignOut={onSignOut} />;
+    case 'notifications': return <Notifications />;
     case 'review': return <Review />;
     default: return <Retired onHome={() => nav.switchTab('home')} />;
   }
 }
 
+// A tapped notification opens the app at #open=<json>: go straight to that screen.
+const ROUTE_TAB = { 'cook-setup': 'cook', shopping: 'cook', recipe: 'cook', prep: 'cook', cook: 'cook', 'water-test': 'home', 'oil-guide': 'home', care: 'home', gifts: 'gifts', gathering: 'gatherings' };
+function useOpenFromNotification(nav) {
+  useEffect(() => {
+    const go = () => {
+      const m = location.hash.match(/^#open=(.+)$/);
+      if (!m) return;
+      history.replaceState(null, '', location.pathname);
+      try {
+        const { route, params } = JSON.parse(decodeURIComponent(m[1]));
+        const tab = ROUTE_TAB[route] || 'home';
+        nav.switchTab(tab, route === tab ? undefined : { name: route, params: params || {} });
+      } catch (e) { /* ignore a malformed link */ }
+    };
+    go(); // opened cold from a notification
+    window.addEventListener('hashchange', go); // app already open: the service worker only changes the hash
+    return () => window.removeEventListener('hashchange', go);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 function Main({ onSignOut }) {
   const nav = useNav();
+  useOpenFromNotification(nav);
   const openProfile = () => nav.push('profile');
   return (
     <>

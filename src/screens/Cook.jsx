@@ -4,6 +4,9 @@ import { useNav } from '../nav.jsx';
 import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap } from '../ui.jsx';
 import { iso, fromIso, DAY } from '../lib.js';
 import { IS_PREVIEW } from '../data/links.js';
+import { rhythm, rhythmLine, cookedOn, MILESTONES } from '../rhythm.js';
+import { notifyOf } from '../notify.js';
+import { askPermission } from '../push.js';
 import spineM from '../media/product/yndarena-board-spine-m.webp';
 import spineV from '../media/product/yndarena-board-spine-v.webp';
 import spineC from '../media/product/yndarena-board-spine-c.webp';
@@ -117,7 +120,9 @@ function WeekPlan({ plan, people }) {
   };
   return (
     <section className="pad cook-week" aria-label="This week">
-      <div className="row-between">
+      <NudgeAsk />
+      <RhythmCard />
+      <div className="row-between" style={{ marginTop: 18 }}>
         <div className="section-label"><span>This week</span></div>
       </div>
       <div className="cook-rows">
@@ -128,7 +133,9 @@ function WeekPlan({ plan, people }) {
             <div key={d.date} className={'cook-night' + (isToday ? ' is-today' : '')}>
               <div className="cook-day"><span>{isToday ? 'Tonight' : DOW[date.getUTCDay()]}</span><small>{date.getUTCDate()}</small></div>
               {r ? <RecipeRow r={r} onOpen={() => nav.push('recipe', { id: r.id, people })} right={<span />} /> : <div className="cook-row is-empty grow">Nothing fits. Change your choices.</div>}
-              <button className="cook-swap" aria-label={`Swap ${DOW_LONG[date.getUTCDay()]}’s dinner`} onClick={() => swap(i)}><Icon name="shuffle" size={18} /></button>
+              {r && cookedOn(user, d.date, r.id)
+                ? <span className="cook-done" aria-label="Cooked"><Icon name="check" size={18} /></span>
+                : <button className="cook-swap" aria-label={`Swap ${DOW_LONG[date.getUTCDay()]}’s dinner`} onClick={() => swap(i)}><Icon name="shuffle" size={18} /></button>}
             </div>
           );
         })}
@@ -144,6 +151,43 @@ function WeekPlan({ plan, people }) {
           render={(armed, tap) => <Button block variant="text" onClick={tap}>{armed ? 'Tap again to delete' : 'Delete plan'}</Button>} />
       </div>
     </section>
+  );
+}
+
+// The right moment to ask for notifications: right after the first plan, when a reminder clearly helps.
+// Asked once; “Not now” is remembered, and it can always be turned on in Your Home → Notifications.
+function NudgeAsk() {
+  const { user, updateUser } = useStore();
+  const toast = useToast();
+  const n = notifyOf(user);
+  if (n.asked) return null;
+  const done = (permission) => updateUser((u) => { u.notify = { ...notifyOf(u), asked: true, permission }; });
+  return (
+    <div className="nudge-ask">
+      <div className="nudge-t">A nudge on cooking nights?</div>
+      <p className="small" style={{ margin: '4px 0 12px' }}>Tonight’s dinner at 4:30 PM, and a reminder to plan on Sundays. Never after 9 PM.</p>
+      <div className="row" style={{ gap: 8 }}>
+        <Button small className="grow" onClick={async () => { const r = await askPermission(); done(r); toast(r === 'granted' ? 'Notifications are on.' : r === 'ios-install' ? 'On iPhone, add Yndarena to your Home Screen first.' : 'You can turn them on in Your Home.'); }}>Turn on</Button>
+        <Button small variant="ghost" className="grow" onClick={() => done('default')}>Not now</Button>
+      </div>
+    </div>
+  );
+}
+
+// The week's rhythm: three dots for the goal, the run of weeks beside it. Quiet, no fireworks.
+export function RhythmCard() {
+  const { user, today } = useStore();
+  const r = rhythm(user, today);
+  return (
+    <div className="rhythm" aria-label={`${r.count} of ${r.goal} dinners cooked this week`}>
+      <div className="rhythm-dots" aria-hidden="true">
+        {Array.from({ length: Math.max(r.goal, r.count) }, (_, i) => <span key={i} className={i < r.count ? 'on' : ''} />)}
+      </div>
+      <div className="grow">
+        <div className="rhythm-t">{r.met ? 'This week counts' : `${r.count} of ${r.goal} dinners this week`}</div>
+        <div className="rhythm-s">{r.streak >= 1 ? `${r.streak} ${r.streak === 1 ? 'week' : 'weeks'} in a row` : 'Cook 3 dinners to start your rhythm'}</div>
+      </div>
+    </div>
   );
 }
 
@@ -225,6 +269,32 @@ export function CookSetup() {
 }
 
 // ---------- Recipe ----------
+// “Cooked it”: one tap logs tonight's dinner. It feeds the weekly rhythm; a tap again undoes it.
+export function CookedButton({ r }) {
+  const { user, updateUser, today } = useStore();
+  const toast = useToast();
+  const day = iso(today);
+  const done = cookedOn(user, day, r.id);
+  const toggle = () => {
+    const before = rhythm(user, today);
+    updateUser((u) => {
+      u.cook = u.cook || {};
+      const log = u.cook.cooked || [];
+      u.cook.cooked = done ? log.filter((c) => !(c.date === day && c.id === r.id)) : [...log, { date: day, id: r.id }];
+    });
+    if (done) { toast('Unmarked.'); return; }
+    const count = before.count + 1, goal = before.goal;
+    const streak = count === goal ? before.streak + 1 : before.streak;
+    if (count === goal && MILESTONES.includes(streak)) toast(`${streak} weeks of cooking at home.`);
+    else if (count === goal) toast(`${goal} dinners this week. Your week counts.`);
+    else if (count < goal) toast(`${count} of ${goal} dinners this week.`);
+    else toast(`${count} dinners this week.`);
+  };
+  return done
+    ? <Button block variant="ghost" icon="check" onClick={toggle}>Cooked today</Button>
+    : <Button block onClick={toggle}>Cooked it</Button>;
+}
+
 export function Recipe({ params }) {
   const r = byId(params.id);
   const [people, setPeople] = useState(params.people || 4);
@@ -271,6 +341,7 @@ export function Recipe({ params }) {
         </section>
 
         {r.safe && <section className="recipe-sec recipe-safe"><p className="small"><Icon name="info" size={14} /> {SAFE[r.safe]}</p></section>}
+        <div style={{ marginTop: 22 }}><CookedButton r={r} /></div>
       </article>
     </>
   );

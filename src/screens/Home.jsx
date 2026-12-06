@@ -3,6 +3,7 @@ import { useNav } from '../nav.jsx';
 import { Icon, Kicker, Sprig, Button, PhotoSlot } from '../ui.jsx';
 import { NextStep, ProductStrip, useCareActions, WaterTestFeature, careView } from './Care.jsx';
 import { tonight } from './Cook.jsx';
+import { rhythm, rhythmLine } from '../rhythm.js';
 import { giftInfo, giftWho, fmtShort, whenText, giftChannelText } from '../lib.js';
 import { WORDMARK } from '../assets.js';
 import { GatheringCard } from './Gatherings.jsx';
@@ -66,6 +67,7 @@ function CookBlock({ user, today }) {
         <h2 className="h2">{r ? 'Tonight' : 'This week’s dinners'}</h2>
         <button className="link" onClick={() => nav.switchTab('cook')}>{user.cook?.plan ? 'Your week' : 'Cook'}</button>
       </div>
+      {rhythmLine(rhythm(user, today)) && <p className="small rhythm-line">{rhythmLine(rhythm(user, today))}</p>}
       <div style={{ marginTop: 12 }}>
         {r ? (
           <button className="reminder-card tap" onClick={() => nav.switchTab('cook', { name: 'recipe', params: { id: r.id, people } })}>

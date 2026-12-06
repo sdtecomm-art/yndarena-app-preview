@@ -1,8 +1,9 @@
 import { TopBar } from '../ui.jsx';
 import { REVIEW } from '../data/review.js';
+import { NotificationCatalog } from './Notifications.jsx';
 
 const SECTIONS = [
-  ['scope', 'What changed in v11'],
+  ['scope', 'What changed'],
   ['data', 'Saved data'],
   ['gatherings', 'Gatherings: implemented'],
   ['simulated', 'Simulated in this preview'],
@@ -23,6 +24,10 @@ export default function Review() {
             <ul className="review-list">{REVIEW[k].map((x) => <li key={x}>{x}</li>)}</ul>
           </section>
         ))}
+        <section className="g-sec">
+          <div className="section-label"><span>Push notifications: full catalog</span></div>
+          <NotificationCatalog />
+        </section>
       </div>
     </>
   );

@@ -24,6 +24,11 @@ export default function Profile({ onSignOut }) {
           <div className="grow"><div>News and ideas by email</div></div>
           <span className={'switch' + (account.marketing ? ' is-on' : '')} />
         </button>
+        <button className="list-row" onClick={() => nav.push('notifications')}>
+          <div className="round-ico"><Icon name="bell" size={18} /></div>
+          <div className="grow"><div>Notifications</div></div>
+          <Icon name="chevron" size={18} />
+        </button>
         <button className="list-row" onClick={onSignOut}>
           <div className="round-ico"><Icon name="back" size={18} /></div>
           <div className="grow"><div>Sign out</div></div>
