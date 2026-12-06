@@ -111,21 +111,21 @@ function useAchievements() {
     const fresh = keys.filter((k) => !earned[k]);
     if (!fresh.length) return;
     updateUser((u) => { for (const k of fresh) u.achievements[k] = day; });
-    // One celebration at a time: the most significant of what just happened (the 4-week milestone over the week).
+    // All of them, one after another: the most significant first (the 4-week milestone before the week).
     const rank = { grand: 3, big: 2, small: 1 };
-    const best = fresh.reduce((a, b) => ((rank[achievementOf(b).tier] || 0) >= (rank[achievementOf(a).tier] || 0) ? b : a));
-    celebrate({ key: best, ...achievementOf(best) });
+    fresh.map((k, i) => [k, i]).sort((a, b) => (rank[achievementOf(b[0]).tier] || 0) - (rank[achievementOf(a[0]).tier] || 0) || a[1] - b[1])
+      .forEach(([k]) => celebrate({ key: k, ...achievementOf(k) }));
   }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 function Achievements() { useAchievements(); return null; }
 
 function Main({ onSignOut }) {
   const nav = useNav();
-  const { user } = useStore();
+  const { user, updateUser } = useStore();
   useOpenFromNotification(nav);
   const openProfile = () => nav.push('profile');
   return (
-    <CelebrationProvider sound={user.sound !== false}>
+    <CelebrationProvider sound={user.sound !== false} onSound={(on) => updateUser((u) => { u.sound = on; })}>
       <Achievements />
       <div className="screens">
         {TABS.map((tab) =>

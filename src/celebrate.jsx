@@ -42,20 +42,20 @@ export function chime(tier = 'small') {
 const Ctx = createContext({ celebrate: () => {} });
 export const useCelebrate = () => useContext(Ctx).celebrate;
 
-export function CelebrationProvider({ children, sound = true }) {
+export function CelebrationProvider({ children, sound = true, onSound }) {
   const [queue, setQueue] = useState([]);
   const celebrate = useCallback((item) => setQueue((q) => [...q, item]), []);
   const current = queue[0];
   return (
     <Ctx.Provider value={{ celebrate }}>
       {children}
-      {current && <Celebration key={current.key} item={current} sound={sound} onDone={() => setQueue((q) => q.slice(1))} />}
+      {current && <Celebration key={current.key} item={current} sound={sound} onSound={onSound} onDone={() => setQueue((q) => q.slice(1))} />}
     </Ctx.Provider>
   );
 }
 
 const PETALS = 22;
-export function Celebration({ item, onDone, sound = true, embedded = false }) {
+export function Celebration({ item, onDone, sound = true, onSound, embedded = false }) {
   const root = useRef(null);
   const [leaving, setLeaving] = useState(false);
   const tier = item.tier || 'small';
@@ -82,6 +82,12 @@ export function Celebration({ item, onDone, sound = true, embedded = false }) {
       <div className="cel-glow" aria-hidden="true" />
       <div className="cel-ring" aria-hidden="true" /><div className="cel-ring is-2" aria-hidden="true" />
       <div className="cel-petals" aria-hidden="true">{Array.from({ length: PETALS }, (_, i) => <span key={i} className="cel-petal" />)}</div>
+      {onSound && (
+        <button className="cel-sound" aria-pressed={sound} aria-label={sound ? 'Sound on. Tap to mute' : 'Sound off. Tap to turn on'}
+          onClick={() => { const on = !sound; onSound(on); if (on) chime('small'); }}>
+          <Icon name={sound ? 'sound' : 'mute'} size={20} />
+        </button>
+      )}
       <div className="cel-body">
         <div className="cel-seal-wrap">
           {tier !== 'small' && <><img className="cel-laurel is-l" src={sprigSrc} alt="" aria-hidden="true" /><img className="cel-laurel is-r" src={sprigSrc} alt="" aria-hidden="true" /></>}
