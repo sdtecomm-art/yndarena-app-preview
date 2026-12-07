@@ -22,7 +22,7 @@ import {
 
 // Cook (v12): plan the week's dinners, get one shopping list, prep with the right board.
 // Plans are picked from Yndarena's own recipes by simple rules (diet, foods to avoid, time, no same protein two
-// nights in a row). No AI yet, nothing invented, nothing sent anywhere.
+// nights in a row). The kitchen assistant (v17, Assistant.jsx) plans by chat from the same library; it never writes recipes.
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -62,6 +62,11 @@ export default function Cook() {
         </section>
       )}
       <div className="pad">
+        <button className="ai-entry" onClick={() => nav.push('assistant')}>
+          <span className="ai-mark" aria-hidden="true"><Icon name="spark" size={20} /></span>
+          <span className="grow"><strong>Plan with the assistant</strong><small>Tell it your week. It plans from Yndarena’s dinners.</small></span>
+          <Icon name="chevron" size={16} />
+        </button>
         <button className="cook-browse" onClick={() => nav.push('recipes')}><span>All dinners</span><Icon name="chevron" size={16} /></button>
         <button className="cook-browse is-next" onClick={() => nav.push('family')}><span>Family recipes{familyList().length ? ` · ${familyList().length}` : ''}</span><Icon name="chevron" size={16} /></button>
       </div>

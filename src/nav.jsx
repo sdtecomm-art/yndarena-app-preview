@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 // Home, Cook, Gifts and Gatherings (v12). Care lives inside Home now: the care plan opens from it.
 export const TABS = ['home', 'cook', 'gifts', 'gatherings'];
-export const FULL = new Set(['water-test', 'oil-guide']);
+export const FULL = new Set(['water-test', 'oil-guide', 'assistant']);
 
 const roots = () => Object.fromEntries(TABS.map((t) => [t, [{ name: t, key: t }]]));
 let n = 0;
