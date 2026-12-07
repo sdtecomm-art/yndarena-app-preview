@@ -1194,3 +1194,18 @@ body.is-showcase #root { width: 1920px; height: 1080px; }
 .ai-rec-time { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 13.5px; color: var(--c-taupe); }
 .ai-send.is-mic { background: var(--c-lilac); color: var(--c-violet); }
 .ai-send.is-stop { background: var(--c-violet); color: #fff; }
+
+/* Assistant front door (v17.2): first thing on the Home, top of Cook */
+.ai-card { position: relative; margin-top: 14px; padding: 20px 18px 18px; border-radius: 24px; border: 1px solid rgba(91, 61, 143, .22); background: radial-gradient(120% 90% at 100% 0%, #e6ddf4 0%, var(--c-lilac) 45%, var(--c-lilac-soft) 100%); box-shadow: 0 10px 30px -18px rgba(71, 46, 115, .45); overflow: hidden; }
+.ai-card-top { display: flex; align-items: center; gap: 10px; }
+.ai-card .ai-mark { width: 36px; height: 36px; background: var(--c-cream); }
+.ai-card .eyebrow { color: var(--c-violet-ink); }
+.ai-card-title { font-family: var(--display); font-weight: 300; font-size: 30px; line-height: 1.05; letter-spacing: -.01em; margin: 14px 0 8px; color: var(--c-black); }
+.ai-card-sub { font-size: 15.5px; line-height: 1.45; color: var(--c-brown); margin: 0; }
+.ai-card-ask { display: flex; gap: 10px; margin-top: 16px; }
+.ai-card-field { flex: 1; min-height: 52px; padding: 0 18px; border-radius: 26px; border: 1px solid var(--c-line-strong); background: var(--c-cream); text-align: left; font-size: 16px; color: var(--c-taupe); }
+.ai-card-mic { width: 52px; height: 52px; flex: none; border-radius: 50%; border: 0; background: var(--c-violet); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px -8px rgba(71, 46, 115, .8); }
+.ai-card-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ai-card-chip { padding: 8px 13px; border-radius: 16px; border: 1px solid rgba(91, 61, 143, .25); background: rgba(255, 255, 255, .65); font-family: var(--sans); font-size: 13.5px; color: var(--c-violet-ink); }
+.cook .ai-card { margin-top: 4px; }
+.cook-start { margin-top: 14px; }

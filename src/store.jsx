@@ -68,7 +68,14 @@ export function migrateV11(state) {
   return state;
 }
 
+// ?open: a link that lands straight in the demo Home No. 0045, no email and no code (for sharing the preview).
+const openLink = () => { try { return new URLSearchParams(location.search).has('open'); } catch (e) { return false; } };
 function load() {
+  const s = loadStored();
+  if (openLink() && !s.session) s.session = { email: RETURNING_EMAIL };
+  return s;
+}
+function loadStored() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {

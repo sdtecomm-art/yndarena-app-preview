@@ -8,6 +8,7 @@ import { IS_PREVIEW } from '../data/links.js';
 import { rhythm, rhythmLine, cookedOn, MILESTONES } from '../rhythm.js';
 import { notifyOf } from '../notify.js';
 import { askPermission } from '../push.js';
+import { AssistantCard } from './Assistant.jsx';
 import spineM from '../media/product/yndarena-board-spine-m.webp';
 import spineV from '../media/product/yndarena-board-spine-v.webp';
 import spineC from '../media/product/yndarena-board-spine-c.webp';
@@ -55,18 +56,13 @@ export default function Cook() {
       <header className="care-head pad">
         <h1 className="display-l">Cook</h1>
       </header>
+      <div className="pad"><AssistantCard planned={!!plan} /></div>
       {plan ? <WeekPlan plan={plan} people={people} /> : (
         <section className="pad cook-start">
-          <PhotoSlot shot="A weeknight dinner on the table, the three boards nearby." ratio="3 / 2" />
-          <Button block style={{ marginTop: 16 }} onClick={() => nav.push('cook-setup')}>Plan my week</Button>
+          <Button block variant="ghost" onClick={() => nav.push('cook-setup')}>Plan by hand</Button>
         </section>
       )}
       <div className="pad">
-        <button className="ai-entry" onClick={() => nav.push('assistant')}>
-          <span className="ai-mark" aria-hidden="true"><Icon name="spark" size={20} /></span>
-          <span className="grow"><strong>Plan with the assistant</strong><small>Tell it your week. It plans from Yndarena’s dinners.</small></span>
-          <Icon name="chevron" size={16} />
-        </button>
         <button className="cook-browse" onClick={() => nav.push('recipes')}><span>All dinners</span><Icon name="chevron" size={16} /></button>
         <button className="cook-browse is-next" onClick={() => nav.push('family')}><span>Family recipes{familyList().length ? ` · ${familyList().length}` : ''}</span><Icon name="chevron" size={16} /></button>
       </div>

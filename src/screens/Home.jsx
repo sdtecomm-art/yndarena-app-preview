@@ -7,6 +7,7 @@ import { rhythm, rhythmLine } from '../rhythm.js';
 import { giftInfo, giftWho, fmtShort, whenText, giftChannelText } from '../lib.js';
 import { WORDMARK } from '../assets.js';
 import { GatheringCard } from './Gatherings.jsx';
+import { AssistantCard } from './Assistant.jsx';
 import { useShared } from '../gatherings/useShared.js';
 import { host } from '../gatherings/sim.js';
 import { startInstant } from '../gatherings/model.js';
@@ -156,6 +157,7 @@ export default function Home({ openProfile }) {
   return (
     <div className="home">
       <AppHead onProfile={openProfile} />
+      <div className="pad"><AssistantCard /></div>
       <CareHero care={user.care} today={today} />
 
       <CookBlock user={user} today={today} />

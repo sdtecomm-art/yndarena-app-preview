@@ -65,7 +65,7 @@ function ScreenFor({ route, onSignOut, openProfile, root }) {
     case 'recipe': return <Recipe params={p} />;
     case 'shopping': return <Shopping />;
     case 'prep': return <Prep />;
-    case 'assistant': return <Assistant />;
+    case 'assistant': return <Assistant params={p} />;
     case 'gatherings': return <Gatherings />;
     case 'gifts': return <Gifts params={p} />;
     case 'gathering-new': return <GatheringNew params={p} />;

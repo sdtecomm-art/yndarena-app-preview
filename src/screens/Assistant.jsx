@@ -36,7 +36,7 @@ export function aiOf(user, today) {
   return ai.week === weekStart(today) ? ai : { week: weekStart(today), used: 0, messages: [] };
 }
 
-export default function Assistant() {
+export default function Assistant({ params = {} }) {
   const { user, updateUser, today } = useStore();
   const nav = useNav();
   const toast = useToast();
@@ -87,6 +87,13 @@ export default function Assistant() {
     }, 250);
     rec.current = { mr, stream, timer };
   };
+  // Opened from a card: a starter is sent at once, or the mic opens.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return; opened.current = true;
+    if (params.ask) send(params.ask);
+    else if (params.voice && canRecord()) startVoice();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const stopVoice = () => { const r = rec.current; if (r && r.mr.state === 'recording') r.mr.stop(); };
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [ai.messages.length, busy]);
 
@@ -199,5 +206,33 @@ function Proposal({ p, used, onUse, onList }) {
         ? <Button block variant="ghost" icon="list" onClick={onList}>In your week · Shopping list</Button>
         : <Button block onClick={onUse}>Use this plan</Button>}
     </div>
+  );
+}
+
+// The assistant's front door, on the Home and at the top of Cook (owner, 2026-12-07: give it real prominence).
+const HOME_STARTERS = ['Plan four quick dinners', 'I have chicken and rice'];
+export function AssistantCard({ planned = false }) {
+  const { user, today } = useStore();
+  const nav = useNav();
+  const left = Math.max(0, WEEKLY_MESSAGES - aiOf(user, today).used);
+  const open = (params = {}) => nav.switchTab('cook', { name: 'assistant', params: { ...params, t: Date.now() } });
+  return (
+    <section className="ai-card" aria-label="Kitchen assistant">
+      <div className="ai-card-top">
+        <span className="ai-mark" aria-hidden="true"><Icon name="spark" size={20} /></span>
+        <span className="eyebrow">Kitchen assistant</span>
+      </div>
+      <h2 className="ai-card-title">{planned ? 'Want to change something?' : 'What’s for dinner this week?'}</h2>
+      <p className="ai-card-sub">{planned ? 'Swap a night, make it quicker, or plan next week. Just say it.' : 'Say it or type it. It plans from Yndarena’s dinners and your family recipes, and your shopping list follows.'}</p>
+      <div className="ai-card-ask">
+        <button className="ai-card-field" onClick={() => open()}>{planned ? 'Ask for a change' : 'Ask for a plan'}</button>
+        <button className="ai-card-mic" onClick={() => open({ voice: true })} aria-label="Talk to the kitchen assistant"><Icon name="mic" size={22} /></button>
+      </div>
+      {!planned && left > 0 && (
+        <div className="ai-card-chips">
+          {HOME_STARTERS.map((q) => <button key={q} className="ai-card-chip" onClick={() => open({ ask: q })}>{q}</button>)}
+        </div>
+      )}
+    </section>
   );
 }
