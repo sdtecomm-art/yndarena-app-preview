@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { TopBar, Button, Icon, Chip, useToast, ConfirmTap, readPhoto } from '../ui.jsx';
+import { TopBar, Button, Icon, Chip, useToast, ConfirmTap, readPhoto, Art } from '../ui.jsx';
 import { BOARDS, BOARD_ORDER, byId } from '../data/recipes.js';
 import { uid } from '../lib.js';
 
@@ -22,6 +22,7 @@ export default function FamilyRecipes() {
       <div className="pad family">
         {list.length === 0 ? (
           <div className="family-empty">
+            <Art name="family-recipes" size={88} className="family-empty-art" />
             <h1 className="display-m">The recipes of your house.</h1>
             <p className="body">Take a photo of the card, give it a name, and it joins your week like any other dinner.</p>
           </div>
@@ -29,7 +30,7 @@ export default function FamilyRecipes() {
           <div className="family-grid">
             {list.map((f) => (
               <button key={f.id} className="family-card" onClick={() => nav.push('recipe', { id: f.id })}>
-                {f.photo ? <img src={f.photo} alt="" /> : <span className="family-noimg"><Icon name="note" size={22} /></span>}
+                {f.photo ? <img src={f.photo} alt="" /> : <span className="family-noimg"><Art name="family-recipes" size={48} /></span>}
                 <span className="family-name">{f.name}</span>
               </button>
             ))}
@@ -84,7 +85,7 @@ export function FamilyEdit({ params = {} }) {
       <div className="pad family-edit">
         <label className={'family-photo' + (v.photo ? ' has-photo' : '')}>
           <input type="file" accept="image/*" onChange={pick} />
-          {v.photo ? <img src={v.photo} alt="The recipe card" /> : <span><Icon name="camera" size={24} /><span>{busy ? 'Reading the photo…' : 'Photo of the recipe'}</span></span>}
+          {v.photo ? <img src={v.photo} alt="The recipe card" /> : <span><Art name="camera" size={44} /><span>{busy ? 'Reading the photo…' : 'Photo of the recipe'}</span></span>}
         </label>
         {v.photo && <button className="link" style={{ marginTop: 6 }} onClick={() => setV((x) => ({ ...x, photo: null }))}>Remove photo</button>}
 

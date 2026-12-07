@@ -1,6 +1,6 @@
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { Icon, Kicker, Sprig, Button, PhotoSlot } from '../ui.jsx';
+import { Icon, Kicker, Sprig, Button, PhotoSlot, Art } from '../ui.jsx';
 import { NextStep, ProductStrip, useCareActions, WaterTestFeature, careView } from './Care.jsx';
 import { tonight } from './Cook.jsx';
 import { rhythm, rhythmLine } from '../rhythm.js';
@@ -44,7 +44,7 @@ function CareHero({ care, today }) {
       <div className="guide-rail is-grid" role="list" aria-label="Care guides">
         {GUIDES.map((g) => (
           <button key={g.id} role="listitem" className="guide-tile" onClick={() => act(g.go)}>
-            <span className="ico"><Icon name={g.icon} size={20} /></span>
+            <span className="ico is-3d"><Art name={g.art} size={40} /></span>
             <span className="t">{g.title}</span>
           </button>
         ))}
@@ -54,8 +54,8 @@ function CareHero({ care, today }) {
 }
 
 const GUIDES = [
-  { id: 'oil', icon: 'hand', title: 'How to oil', sub: 'Step by step', go: 'oil-guide' },
-  { id: 'plan', icon: 'calendar', title: 'Care plan', sub: 'Reminders, history', go: 'care' },
+  { id: 'oil', art: 'board-oiling', title: 'How to oil', sub: 'Step by step', go: 'oil-guide' },
+  { id: 'plan', art: 'care-calendar', title: 'Care plan', sub: 'Reminders, history', go: 'care' },
 ];
 
 function CookBlock({ user, today }) {
@@ -72,13 +72,13 @@ function CookBlock({ user, today }) {
       <div style={{ marginTop: 12 }}>
         {r ? (
           <button className="reminder-card tap" onClick={() => nav.switchTab('cook', { name: 'recipe', params: { id: r.id, people } })}>
-            <div className="round-ico"><Icon name="cook" size={18} /></div>
+            <div className="round-ico is-3d"><Art name="cook" size={34} /></div>
             <div><div style={{ fontSize: 16, lineHeight: 1.3 }}>{r.name}</div><div className="small">{r.time} min</div></div>
             <Icon name="chevron" size={18} />
           </button>
         ) : (
           <button className="reminder-card tap" onClick={() => nav.switchTab('cook', { name: 'cook-setup' })}>
-            <div className="round-ico"><Icon name="calendar" size={18} /></div>
+            <div className="round-ico is-3d"><Art name="cook" size={34} /></div>
             <div style={{ fontSize: 16, lineHeight: 1.3 }}>Plan my week</div>
             <Icon name="plus" size={18} />
           </button>
@@ -100,7 +100,7 @@ function GiftBlock({ gifts, today }) {
       </div>
       {gifts.length === 0 ? (
         <button className="reminder-card tap" style={{ marginTop: 12 }} onClick={() => nav.switchTab('gifts', { name: 'gifts', params: { add: true, t: Date.now() } })}>
-          <div className="round-ico"><Icon name="gift" size={18} /></div>
+          <div className="round-ico is-3d"><Art name="gifts" size={34} /></div>
           <div style={{ fontSize: 16, lineHeight: 1.3 }}>Add a gift date</div>
           <Icon name="plus" size={18} />
         </button>
@@ -109,7 +109,7 @@ function GiftBlock({ gifts, today }) {
           <div className="stack-8" style={{ marginTop: 12 }}>
             {list.slice(0, 1).map((x) => (
               <button key={x.g.id} className="reminder-card tap" onClick={() => nav.switchTab('gifts')}>
-                <div className="round-ico" style={x.stage ? { background: 'rgba(172,162,189,.25)', borderColor: 'rgba(172,162,189,.6)' } : undefined}><Icon name="gift" size={18} /></div>
+                <div className="round-ico is-3d" style={x.stage ? { background: 'rgba(172,162,189,.25)', borderColor: 'rgba(172,162,189,.6)' } : undefined}><Art name="gifts" size={34} /></div>
                 <div>
                   <div style={{ fontSize: 16, lineHeight: 1.3 }}>{giftWho(x.g)}</div>
                   <div className="small">{fmtShort(x.date)} · {whenText(x.days)}</div>
@@ -140,7 +140,7 @@ function GatheringsBlock() {
       <div style={{ marginTop: 12 }}>
         {next ? <GatheringCard g={next} compact /> : (
           <button className="reminder-card tap" onClick={() => nav.switchTab('gatherings', { name: 'gathering-new' })}>
-            <div className="round-ico"><Icon name="people" size={18} /></div>
+            <div className="round-ico is-3d"><Art name="gatherings" size={34} /></div>
             <div style={{ fontSize: 16, lineHeight: 1.3 }}>Plan a gathering</div>
             <Icon name="plus" size={18} />
           </button>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap, Sheet } from '../ui.jsx';
+import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap, Sheet, Art } from '../ui.jsx';
 import { FamilyView } from './Family.jsx';
 import { iso, fromIso, DAY } from '../lib.js';
 import { IS_PREVIEW } from '../data/links.js';
@@ -63,8 +63,8 @@ export default function Cook() {
         </section>
       )}
       <div className="pad">
-        <button className="cook-browse" onClick={() => nav.push('recipes')}><span>All dinners</span><Icon name="chevron" size={16} /></button>
-        <button className="cook-browse is-next" onClick={() => nav.push('family')}><span>Family recipes{familyList().length ? ` · ${familyList().length}` : ''}</span><Icon name="chevron" size={16} /></button>
+        <button className="cook-browse" onClick={() => nav.push('recipes')}><span className="cb-l"><Art name="cook" size={32} />All dinners</span><Icon name="chevron" size={16} /></button>
+        <button className="cook-browse is-next" onClick={() => nav.push('family')}><span className="cb-l"><Art name="family-recipes" size={32} />Family recipes{familyList().length ? ` · ${familyList().length}` : ''}</span><Icon name="chevron" size={16} /></button>
       </div>
     </div>
   );

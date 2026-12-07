@@ -1209,3 +1209,13 @@ body.is-showcase #root { width: 1920px; height: 1080px; }
 .ai-card-chip { padding: 8px 13px; border-radius: 16px; border: 1px solid rgba(91, 61, 143, .25); background: rgba(255, 255, 255, .65); font-family: var(--sans); font-size: 13.5px; color: var(--c-violet-ink); }
 .cook .ai-card { margin-top: 4px; }
 .cook-start { margin-top: 14px; }
+
+/* v18 3D art: the symbol carries its own volume, so its badge goes quiet. */
+.art3d { display: block; object-fit: contain; flex: none; user-select: none; -webkit-user-drag: none; }
+.round-ico.is-3d { background: var(--c-cream); overflow: visible; }
+.guide-tile .ico.is-3d { width: 44px; height: 44px; border-radius: 0; background: none; margin-bottom: 6px; place-items: start; }
+.ai-mark .art3d { width: 28px; height: 28px; }
+.ai-card .ai-mark { background: rgba(255, 255, 255, .85); }
+.cook-browse .cb-l { display: inline-flex; align-items: center; gap: 12px; }
+.family-photo .art3d { margin: 0 auto 6px; }
+.family-empty-art { margin: 4px 0 14px -6px; }

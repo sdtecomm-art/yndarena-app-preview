@@ -69,6 +69,15 @@ export function Icon({ name, size = 22, stroke = 1.5, fill = 'none', className =
   );
 }
 
+// ---------- 3D art (v18, 2026-12-07) ----------
+// Volumetric symbols for the larger, illustrative spots only: feature tiles and row badges at 28 px or more.
+// Controls, the tab bar and inline icons stay as line icons: they need states and read better small.
+const ART = Object.fromEntries(Object.entries(import.meta.glob('./assets/3d/*.webp', { eager: true, import: 'default' }))
+  .map(([k, v]) => [k.split('/').pop().replace('.webp', ''), v]));
+export function Art({ name, size = 32, className = '' }) {
+  return <img className={'art3d ' + className} src={ART[name]} width={size} height={size} alt="" aria-hidden="true" draggable="false" />;
+}
+
 // ---------- Brand ----------
 export function Sprig({ className = '', color, style }) {
   return <span className={'sprig ' + className} style={{ ...(color ? { background: color } : {}), ...style }} aria-hidden="true" />;

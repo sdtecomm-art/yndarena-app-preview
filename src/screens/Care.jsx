@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useNav } from '../nav.jsx';
 import { useStore } from '../store.jsx';
-import { TopBar, Button, Kicker, Icon, Sheet, DemoNote, Sprig, Chip, Empty, useToast, PhotoSlot } from '../ui.jsx';
+import { TopBar, Button, Kicker, Icon, Sheet, DemoNote, Sprig, Chip, Empty, useToast, PhotoSlot, Art } from '../ui.jsx';
 import { MEDIA } from '../data/media.js';
 import { LINKS, validAmazonUrl, IS_PREVIEW } from '../data/links.js';
 import {
@@ -730,7 +730,7 @@ function PlanGift({ g }) {
       <p className="body" style={{ marginTop: 14 }}>Find a thoughtful gift for {g.name}’s home.</p>
       <div className="gift-option is-primary">
         <div className="go-head">
-          <span className="round-ico"><Icon name="gift" size={18} /></span>
+          <span className="round-ico is-3d"><Art name="gifts" size={34} /></span>
           <div><div className="go-t">Give Yndarena</div><div className="go-s">A thoughtful gift for their home.</div></div>
         </div>
         {ready ? (

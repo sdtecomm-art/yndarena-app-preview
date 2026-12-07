@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { TopBar, Button, Icon, Chip, useToast } from '../ui.jsx';
+import { TopBar, Button, Icon, Chip, useToast, Art } from '../ui.jsx';
 import { iso, fromIso, DAY } from '../lib.js';
 import { byId, familyList } from '../data/recipes.js';
 
@@ -140,7 +140,7 @@ export default function Assistant({ params = {} }) {
       <div className="ai-feed pad">
         {ai.messages.length === 0 && (
           <section className="ai-intro">
-            <span className="ai-mark" aria-hidden="true"><Icon name="spark" size={22} /></span>
+            <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
             <h1 className="ai-hello">Tell me how your week looks.</h1>
             <p className="body">I plan with Yndarena’s dinners and your family recipes, and you choose what to keep. Your shopping list follows the plan.</p>
             <div className="ai-starters">
@@ -219,7 +219,7 @@ export function AssistantCard({ planned = false }) {
   return (
     <section className="ai-card" aria-label="Kitchen assistant">
       <div className="ai-card-top">
-        <span className="ai-mark" aria-hidden="true"><Icon name="spark" size={20} /></span>
+        <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={28} /></span>
         <span className="eyebrow">Kitchen assistant</span>
       </div>
       <h2 className="ai-card-title">{planned ? 'Want to change something?' : 'What’s for dinner this week?'}</h2>
