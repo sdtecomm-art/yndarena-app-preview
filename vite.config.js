@@ -1,16 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// In development, /api/chat runs the same handler Vercel runs in production (api/chat.js).
+// In development, /api/* runs the same handlers Vercel runs in production (the api folder).
 const devApi = () => ({
   name: 'dev-api',
   configureServer(server) {
-    server.middlewares.use('/api/chat', async (req, res) => {
-      let raw = '';
-      for await (const c of req) raw += c;
-      const { default: handler } = await server.ssrLoadModule('/api/chat.js');
+    server.middlewares.use(async (req, res, next) => {
+      const m = req.url.match(/^\/api\/(chat|transcribe)(\?.*)?$/);
+      if (!m) return next();
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const buf = Buffer.concat(chunks);
+      const json = String(req.headers['content-type'] || '').includes('json');
+      const { default: handler } = await server.ssrLoadModule(`/api/${m[1]}.js`);
       const out = { status(c) { res.statusCode = c; return out; }, json(o) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); } };
-      await handler({ method: req.method, body: raw }, out);
+      await handler({ method: req.method, headers: req.headers, body: json ? buf.toString('utf8') : buf }, out);
     });
   },
 });

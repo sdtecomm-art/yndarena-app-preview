@@ -5,7 +5,7 @@ import { TopBar, Button, Icon, Chip, useToast } from '../ui.jsx';
 import { iso, fromIso, DAY } from '../lib.js';
 import { byId, familyList } from '../data/recipes.js';
 
-// Kitchen assistant (v17): talk, and it plans the week from Yndarena's recipes and the family recipes.
+// Kitchen assistant (v17, voice in v17.1): talk or type, and it plans the week from Yndarena's recipes and the family recipes.
 // It proposes; the plan changes only when the person taps "Use this plan". 15 messages a week per Home, back on
 // Sunday (owner, 2026-12-07: a cap of about 2x average use). In this preview the count lives in the app; the real
 // service counts on the server, per account, with a monthly cost ceiling behind it.
@@ -21,7 +21,13 @@ const ERRORS = {
   not_configured: 'The assistant isn’t connected in this preview yet.',
   busy: 'The assistant is busy. Try again in a minute.',
   too_long: 'That message is long. Try a shorter one.',
+  voice_not_configured: 'Voice isn’t connected in this preview yet. You can type instead.',
+  mic_denied: 'Allow the microphone to talk to the assistant.',
 };
+const VOICE_MAX = 30; // seconds per spoken message (owner, 2026-12-07)
+const canRecord = () => typeof window !== 'undefined' && !!window.MediaRecorder && !!navigator.mediaDevices?.getUserMedia;
+const pickType = () => ['audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => window.MediaRecorder.isTypeSupported?.(t)) || '';
+const clock = (s) => `0:${String(s).padStart(2, '0')}`;
 
 const weekStart = (today) => iso(new Date(today.getTime() - today.getUTCDay() * DAY));
 export function aiOf(user, today) {
@@ -40,6 +46,48 @@ export default function Assistant() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const end = useRef(null);
+  const [voice, setVoice] = useState(null); // null | 'recording' | 'transcribing'
+  const [secs, setSecs] = useState(0);
+  const rec = useRef(null);
+  useEffect(() => () => { const r = rec.current; if (r) { clearInterval(r.timer); r.stream.getTracks().forEach((t) => t.stop()); } }, []);
+
+  // Voice: record up to 30 s, transcribe, put the words in the box to check before sending.
+  const startVoice = async () => {
+    if (voice || busy || !left) return;
+    setError(null);
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { setError(ERRORS.mic_denied); return; }
+    const type = pickType();
+    const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    const parts = []; const t0 = Date.now();
+    mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    mr.onstop = async () => {
+      clearInterval(rec.current?.timer); stream.getTracks().forEach((t) => t.stop()); rec.current = null;
+      const seconds = Math.min(VOICE_MAX, Math.max(1, Math.round((Date.now() - t0) / 1000)));
+      const blob = new Blob(parts, { type: mr.mimeType || type || 'audio/webm' });
+      if (seconds < 1 || !blob.size) { setVoice(null); return; }
+      setVoice('transcribing');
+      try {
+        const r = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-audio-type': blob.type }, body: blob });
+        const out = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(out.error || 'failed');
+        if (out.text) setText((t) => (t ? t + ' ' : '') + out.text);
+        else setError('I didn’t catch that. Try again a little closer.');
+        // About $0.003 a minute, recorded with the chat's own cost.
+        updateUser((u) => { const a = aiOf(u, today); a.cost = (a.cost || 0) + seconds / 60 * 0.003; a.voiceSecs = (a.voiceSecs || 0) + seconds; u.ai = a; });
+      } catch (e) { setError(ERRORS[e.message] || 'That didn’t go through. Try again.'); }
+      setVoice(null);
+    };
+    mr.start();
+    setSecs(0); setVoice('recording');
+    const timer = setInterval(() => {
+      const s2 = Math.floor((Date.now() - t0) / 1000);
+      setSecs(s2);
+      if (s2 >= VOICE_MAX && mr.state === 'recording') mr.stop();
+    }, 250);
+    rec.current = { mr, stream, timer };
+  };
+  const stopVoice = () => { const r = rec.current; if (r && r.mr.state === 'recording') r.mr.stop(); };
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [ai.messages.length, busy]);
 
   const send = async (raw) => {
@@ -106,10 +154,22 @@ export default function Assistant() {
       <div className="ai-compose">
         {left > 0 ? (
           <form className="ai-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-            <textarea rows={1} value={text} maxLength={600} placeholder="Ask for a plan or a change" aria-label="Message the kitchen assistant"
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }} />
-            <button type="submit" className="ai-send" disabled={!text.trim() || busy} aria-label="Send"><Icon name="send" size={20} /></button>
+            {voice ? (
+              <div className={'ai-voice is-' + voice} role="status" aria-live="polite">
+                {voice === 'recording'
+                  ? <><span className="ai-rec-dot" aria-hidden="true" /><span>Listening</span><span className="ai-rec-time">{clock(secs)} / {clock(VOICE_MAX)}</span></>
+                  : <span>Writing down what you said</span>}
+              </div>
+            ) : (
+              <textarea rows={1} value={text} maxLength={600} placeholder={canRecord() ? 'Type or tap the mic' : 'Ask for a plan or a change'} aria-label="Message the kitchen assistant"
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }} />
+            )}
+            {voice === 'recording'
+              ? <button type="button" className="ai-send is-stop" onClick={stopVoice} aria-label="Stop and write it down"><Icon name="stop" size={18} fill="currentColor" /></button>
+              : !text.trim() && canRecord()
+                ? <button type="button" className="ai-send is-mic" onClick={startVoice} disabled={busy || voice === 'transcribing'} aria-label="Talk to the assistant"><Icon name="mic" size={21} /></button>
+                : <button type="submit" className="ai-send" disabled={!text.trim() || busy || !!voice} aria-label="Send"><Icon name="send" size={20} /></button>}
           </form>
         ) : (
           <p className="body ai-limit">You’ve used this week’s planning chats. They come back Sunday. You can still plan your week by hand.</p>

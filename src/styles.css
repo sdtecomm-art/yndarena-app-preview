@@ -1185,3 +1185,12 @@ body.is-showcase #root { width: 1920px; height: 1080px; }
 .ai-entry { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 22px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--c-line-strong); background: var(--c-lilac-soft); text-align: left; color: var(--c-black); }
 .ai-entry strong { display: block; font-weight: 500; font-size: 16.5px; }
 .ai-entry small { display: block; font-size: 13.5px; color: var(--c-taupe); margin-top: 2px; line-height: 1.3; }
+.ai-starters .chip { height: auto; min-height: 36px; padding: 9px 15px; white-space: normal; line-height: 1.3; max-width: 100%; }
+.ai-voice { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; border-radius: 23px; border: 1px solid var(--c-violet); background: var(--c-lilac-soft); color: var(--c-violet-ink); font-size: 15.5px; }
+.ai-voice.is-transcribing { border-color: var(--c-line-strong); color: var(--c-taupe); }
+.ai-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c-violet); animation: ai-rec 1.2s infinite ease-in-out; }
+@keyframes ai-rec { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .ai-rec-dot { animation: none; } }
+.ai-rec-time { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 13.5px; color: var(--c-taupe); }
+.ai-send.is-mic { background: var(--c-lilac); color: var(--c-violet); }
+.ai-send.is-stop { background: var(--c-violet); color: #fff; }
