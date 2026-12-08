@@ -374,8 +374,8 @@ select.input { appearance: none; background: transparent; }
 
 /* ---------- Home: the care hero ---------- */
 .home { background: var(--c-cream); }
-.care-hero { position: relative; padding: 14px 0 26px; background: linear-gradient(180deg, var(--c-cream) 0%, var(--c-bone) 46%, var(--c-cream) 100%); overflow: hidden; }
-.care-hero::before {
+.care-hero { position: relative; padding: 30px 0 0; }
+.care-hero-off::before {
   content: ''; position: absolute; right: -36px; top: 4px; width: 150px; aspect-ratio: 237 / 600; opacity: .14; background: var(--c-sage);
   -webkit-mask: url('./assets/rosemary.svg') center / contain no-repeat; mask: url('./assets/rosemary.svg') center / contain no-repeat; transform: rotate(12deg);
 }

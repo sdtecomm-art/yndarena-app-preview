@@ -1,6 +1,6 @@
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { Icon, Kicker, Sprig, Button, PhotoSlot, Art } from '../ui.jsx';
+import { Icon, Kicker, Sprig, Button, Art } from '../ui.jsx';
 import { NextStep, ProductStrip, useCareActions, WaterTestFeature, careView } from './Care.jsx';
 import { tonight } from './Cook.jsx';
 import { rhythm, rhythmLine } from '../rhythm.js';
@@ -32,10 +32,10 @@ function CareHero({ care, today }) {
   const act = useCareActions();
   return (
     <section className="care-hero" aria-label="Your Yndarena Care Plan">
-      <div className="pad">
-        <h1 className="display-xl">Made with love.<br /><em>Cared for with ease.</em></h1>
+      {/* v19.1 (owner, 2026-12-08): no slogan or product photo here. The app is for using the boards, not selling them. */}
+      <div className="section-head">
+        <h2 className="h2">Board care</h2>
       </div>
-      <div className="pad"><PhotoSlot shot="The three Yndarena boards on a kitchen counter, morning light." ratio="3 / 2" className="hero-photo" /></div>
       <div className="pad stack-12">
         {/* Oil pending or boards not home yet come first; otherwise the water test leads. */}
         {careView(care, today).primary[1] !== 'water-test' && <NextStep care={care} today={today} compact />}
