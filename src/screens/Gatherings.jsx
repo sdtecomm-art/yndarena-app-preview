@@ -4,7 +4,7 @@ import { useStore } from '../store.jsx';
 import { TopBar, Button, Icon, Sheet, Chip, DemoNote, useToast, ConfirmTap, PhotoSlot } from '../ui.jsx';
 import { useShared } from '../gatherings/useShared.js';
 import { host, links, SIMULATED } from '../gatherings/sim.js';
-import { VideoSlot } from './Gifts.jsx';
+import { VideoLink, HOW_VIDEOS } from './Gifts.jsx';
 import {
   TYPES, typeOf, amountText, itemLabel, isComplete, isMajorChange, progress,
   whenText, dateText, timeText, startInstant, deviceTimeZone,
@@ -49,7 +49,6 @@ export default function Gatherings() {
     <div className="gatherings">
       <header className="care-head pad">
         <h1 className="display-l">Gatherings</h1>
-        <PhotoSlot shot="A shared table with the dishes guests brought, a Yndarena board in the middle." ratio="3 / 2" className="head-photo" />
         <Button block style={{ marginTop: 18 }} onClick={() => nav.push('gathering-new')}>Plan a gathering</Button>
       </header>
       {upcoming.length > 0 && (
@@ -64,8 +63,9 @@ export default function Gatherings() {
           <div className="stack-8" style={{ marginTop: 10 }}>{earlier.map((g) => <GatheringCard key={g.id} g={g} />)}</div>
         </section>
       )}
-      <div className="pad">
-        <VideoSlot title="How Gatherings works" text="Make the list, share one link, and everyone picks what they’ll bring. Guests don’t need the app. About a minute." />
+      <div className="pad how-foot">
+        <VideoLink title="How Gatherings works" url={HOW_VIDEOS.gatherings} />
+        <PhotoSlot shot="A shared table with the dishes guests brought, a Yndarena board in the middle." ratio="3 / 2" className="foot-photo" />
       </div>
     </div>
   );

@@ -1236,3 +1236,10 @@ body.is-showcase #root { width: 1920px; height: 1080px; }
 .ai-plan-radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--c-line); flex: none; }
 .ai-plan-opt.is-on .ai-plan-radio { border: 6px solid var(--c-violet); }
 .ai-plan-tag { font-family: var(--sans); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: var(--c-lilac); color: var(--c-violet); }
+
+/* v19.2 how-it-works links: small, at the end of the screen */
+.how-foot { margin-top: 30px; padding-bottom: 24px; display: grid; gap: 18px; }
+.video-link-sm { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 6px 0; background: none; border: 0; font-family: var(--sans); font-size: 14px; color: var(--c-brown); text-decoration: none; }
+.video-link-sm .vl-ico { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--c-lilac); color: var(--c-violet); }
+.video-link-sm .vl-src { color: var(--c-taupe); font-size: 12.5px; }
+.video-link-sm .vl-src::before { content: '·'; margin-right: 8px; }
