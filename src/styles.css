@@ -1219,3 +1219,20 @@ body.is-showcase #root { width: 1920px; height: 1080px; }
 .cook-browse .cb-l { display: inline-flex; align-items: center; gap: 12px; }
 .family-photo .art3d { margin: 0 auto 6px; }
 .family-empty-art { margin: 4px 0 14px -6px; }
+
+/* v19 assistant access */
+.ai-card-until { margin: 12px 0 0; font-family: var(--sans); font-size: 12.5px; color: var(--c-taupe); }
+.ai-card.is-ended .btn { margin-top: 14px; }
+.ai-until { text-align: center; margin: 2px 0 0; font-size: 12px; }
+.ai-ending { margin: 4px 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--c-lilac-soft); font-size: 14.5px; line-height: 1.4; color: var(--c-brown); }
+.ai-plans { display: grid; gap: 12px; padding: 8px 0 24px; }
+.ai-plans .ai-hello, .ai-plans .body { margin: 0; }
+.ai-plan-opts { display: grid; gap: 10px; margin: 6px 0 4px; }
+.ai-plan-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--c-line); background: #fff; }
+.ai-plan-opt.is-on { border-color: var(--c-violet); box-shadow: 0 0 0 1px var(--c-violet) inset; }
+.ai-plan-opt .grow { display: grid; gap: 2px; }
+.ai-plan-price { font-size: 18px; color: var(--c-black); }
+.ai-plan-price small { font-size: 14px; color: var(--c-taupe); }
+.ai-plan-radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--c-line); flex: none; }
+.ai-plan-opt.is-on .ai-plan-radio { border: 6px solid var(--c-violet); }
+.ai-plan-tag { font-family: var(--sans); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: var(--c-lilac); color: var(--c-violet); }

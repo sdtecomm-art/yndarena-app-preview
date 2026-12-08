@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { TopBar, Button, Icon, Chip, useToast, Art } from '../ui.jsx';
-import { iso, fromIso, DAY } from '../lib.js';
+import { iso, fromIso, DAY, fmtDate, addMonthClamped, daysBetween } from '../lib.js';
 import { byId, familyList } from '../data/recipes.js';
 
 // Kitchen assistant (v17, voice in v17.1): talk or type, and it plans the week from Yndarena's recipes and the family recipes.
@@ -29,6 +29,22 @@ const canRecord = () => typeof window !== 'undefined' && !!window.MediaRecorder 
 const pickType = () => ['audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => window.MediaRecorder.isTypeSupported?.(t)) || '';
 const clock = (s) => `0:${String(s).padStart(2, '0')}`;
 
+// Access (v19, owner 2026-12-08): every new account gets the assistant for 12 months, no code. After that it is a
+// subscription through the App Store or Google Play. Everything else in the app stays free.
+export const INCLUDED_MONTHS = 12;
+export const PLANS = {
+  year: { price: '$19.99', per: 'a year', note: 'About $1.67 a month', tag: 'Best value' },
+  month: { price: '$1.99', per: 'a month' },
+};
+export function aiAccess(account, user, today) {
+  const c = account?.createdAt ? new Date(account.createdAt) : today;
+  const until = addMonthClamped(new Date(Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate())), INCLUDED_MONTHS);
+  const sub = user?.aiSub || null;
+  const daysLeft = daysBetween(today, until);
+  const included = daysLeft >= 0;
+  return { until, untilText: fmtDate(until, true), sub, included, daysLeft, active: !!sub || included, endingSoon: !sub && included && daysLeft <= 30 };
+}
+
 const weekStart = (today) => iso(new Date(today.getTime() - today.getUTCDay() * DAY));
 export function aiOf(user, today) {
   const ai = user.ai || {};
@@ -37,11 +53,12 @@ export function aiOf(user, today) {
 }
 
 export default function Assistant({ params = {} }) {
-  const { user, updateUser, today } = useStore();
+  const { user, updateUser, today, account } = useStore();
   const nav = useNav();
   const toast = useToast();
   const ai = aiOf(user, today);
-  const left = Math.max(0, WEEKLY_MESSAGES - ai.used);
+  const access = aiAccess(account, user, today);
+  const left = access.active ? Math.max(0, WEEKLY_MESSAGES - ai.used) : 0;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -91,6 +108,7 @@ export default function Assistant({ params = {} }) {
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current) return; opened.current = true;
+    if (!access.active) return;
     if (params.ask) send(params.ask);
     else if (params.voice && canRecord()) startVoice();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -138,7 +156,11 @@ export default function Assistant({ params = {} }) {
     <div className="ai">
       <TopBar title="Kitchen assistant" />
       <div className="ai-feed pad">
-        {ai.messages.length === 0 && (
+        {!access.active && <Plans access={access} onBack={() => nav.pop()} />}
+        {access.active && access.endingSoon && (
+          <p className="ai-ending" role="note">Your included year of the assistant runs until {access.untilText}. After that, you can keep it for {PLANS.year.price} {PLANS.year.per}.</p>
+        )}
+        {access.active && ai.messages.length === 0 && (
           <section className="ai-intro">
             <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
             <h1 className="ai-hello">Tell me how your week looks.</h1>
@@ -158,7 +180,7 @@ export default function Assistant({ params = {} }) {
         {error && <p className="small ai-error" role="alert">{error}</p>}
         <div ref={end} />
       </div>
-      <div className="ai-compose">
+      {access.active && <div className="ai-compose">
         {left > 0 ? (
           <form className="ai-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
             {voice ? (
@@ -182,8 +204,39 @@ export default function Assistant({ params = {} }) {
           <p className="body ai-limit">You’ve used this week’s planning chats. They come back Sunday. You can still plan your week by hand.</p>
         )}
         <p className="small muted ai-left">{left > 0 ? `${left} of ${WEEKLY_MESSAGES} messages left this week` : <button className="link" onClick={() => nav.push('cook-setup')}>Plan by hand</button>}</p>
-      </div>
+        <p className="small muted ai-until">{access.sub ? `Your ${access.sub.plan === 'year' ? 'yearly' : 'monthly'} plan` : `Included until ${access.untilText}`}</p>
+      </div>}
     </div>
+  );
+}
+
+// After the included year: the store's own subscription. In this preview nothing is charged.
+function Plans({ access, onBack }) {
+  const { updateUser, today } = useStore();
+  const toast = useToast();
+  const [pick, setPick] = useState('year');
+  const subscribe = () => {
+    updateUser((u) => { u.aiSub = { plan: pick, since: iso(today) }; });
+    toast('Preview: nothing was charged. In the app this opens the App Store or Google Play.');
+  };
+  return (
+    <section className="ai-plans" aria-label="Keep your kitchen assistant">
+      <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
+      <h1 className="ai-hello">Keep your kitchen assistant.</h1>
+      <p className="body">Your included year ended on {access.untilText}. Everything else stays free: your care plan, dinners, family recipes, gifts and gatherings.</p>
+      <div className="ai-plan-opts" role="radiogroup" aria-label="Plans">
+        {Object.entries(PLANS).map(([k, p]) => (
+          <button key={k} role="radio" aria-checked={pick === k} className={'ai-plan-opt' + (pick === k ? ' is-on' : '')} onClick={() => setPick(k)}>
+            <span className="ai-plan-radio" aria-hidden="true" />
+            <span className="grow"><span className="ai-plan-price">{p.price} <small>{p.per}</small></span>{p.note && <span className="small">{p.note}</span>}</span>
+            {p.tag && <span className="ai-plan-tag">{p.tag}</span>}
+          </button>
+        ))}
+      </div>
+      <Button block onClick={subscribe}>Continue</Button>
+      <Button block variant="text" onClick={onBack}>Not now</Button>
+      <p className="small muted" style={{ textAlign: 'center' }}>Renews automatically. Cancel anytime in your App Store or Google Play settings.</p>
+    </section>
   );
 }
 
@@ -212,10 +265,22 @@ function Proposal({ p, used, onUse, onList }) {
 // The assistant's front door, on the Home and at the top of Cook (owner, 2026-12-07: give it real prominence).
 const HOME_STARTERS = ['Plan four quick dinners', 'I have chicken and rice'];
 export function AssistantCard({ planned = false }) {
-  const { user, today } = useStore();
+  const { user, today, account } = useStore();
   const nav = useNav();
   const left = Math.max(0, WEEKLY_MESSAGES - aiOf(user, today).used);
+  const access = aiAccess(account, user, today);
   const open = (params = {}) => nav.switchTab('cook', { name: 'assistant', params: { ...params, t: Date.now() } });
+  if (!access.active) return (
+    <section className="ai-card is-ended" aria-label="Kitchen assistant">
+      <div className="ai-card-top">
+        <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={28} /></span>
+        <span className="eyebrow">Kitchen assistant</span>
+      </div>
+      <h2 className="ai-card-title">Keep planning with the assistant.</h2>
+      <p className="ai-card-sub">Your included year ended on {access.untilText}. Keep it for {PLANS.year.price} {PLANS.year.per}, or plan by hand for free.</p>
+      <Button block onClick={() => open()}>See plans</Button>
+    </section>
+  );
   return (
     <section className="ai-card" aria-label="Kitchen assistant">
       <div className="ai-card-top">
@@ -233,6 +298,7 @@ export function AssistantCard({ planned = false }) {
           {HOME_STARTERS.map((q) => <button key={q} className="ai-card-chip" onClick={() => open({ ask: q })}>{q}</button>)}
         </div>
       )}
+      {!access.sub && <p className="ai-card-until">{access.endingSoon ? `Included until ${access.untilText}. ${access.daysLeft} ${access.daysLeft === 1 ? 'day' : 'days'} left.` : `Included until ${access.untilText}`}</p>}
     </section>
   );
 }

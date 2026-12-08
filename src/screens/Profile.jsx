@@ -4,6 +4,7 @@ import { TopBar, Button, Kicker, Icon, DemoNote, Sprig, useToast, ConfirmTap } f
 import { fmtDate } from '../lib.js';
 import { useCelebrate } from '../celebrate.jsx';
 import { ACHIEVEMENTS, SHOWCASE } from '../achievements.js';
+import { aiAccess, PLANS } from './Assistant.jsx';
 
 export default function Profile({ onSignOut }) {
   const nav = useNav();
@@ -27,6 +28,7 @@ export default function Profile({ onSignOut }) {
           <div className="grow"><div>News and ideas by email</div></div>
           <span className={'switch' + (account.marketing ? ' is-on' : '')} />
         </button>
+        <AssistantRow />
         <button className="list-row" onClick={() => nav.push('notifications')}>
           <div className="round-ico"><Icon name="bell" size={18} /></div>
           <div className="grow"><div>Notifications</div></div>
@@ -57,6 +59,7 @@ export default function Profile({ onSignOut }) {
           <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
             <Button small variant="ghost" onClick={() => { update((d) => { d.demo.dayOffset = (d.demo.dayOffset || 0) + 14; }); toast('Moved 2 weeks ahead.'); }}>+2 weeks</Button>
             <Button small variant="ghost" onClick={() => { update((d) => { d.demo.dayOffset = (d.demo.dayOffset || 0) + 42; }); toast('Moved 6 weeks ahead.'); }}>+6 weeks</Button>
+            <Button small variant="ghost" onClick={() => { update((d) => { d.demo.dayOffset = (d.demo.dayOffset || 0) + 183; }); toast('Moved 6 months ahead.'); }}>+6 months</Button>
             {offset !== 0 && <Button small variant="text" onClick={() => update((d) => { d.demo.dayOffset = 0; })}>Back to today</Button>}
           </div>
           <p className="small muted" style={{ marginTop: 10 }}>Move the preview date to see care checks and gift reminders come due.</p>
@@ -66,6 +69,26 @@ export default function Profile({ onSignOut }) {
         )} />
         <div style={{ marginTop: 12 }}><DemoNote keep>Everything here is simulated and stored only in this browser. No production accounts, counters or emails are involved.</DemoNote></div>
       </div>
+    </>
+  );
+}
+
+// The assistant's status in Your Home: until when it is included, or the plan in place.
+function AssistantRow() {
+  const nav = useNav();
+  const toast = useToast();
+  const { account, user, today, updateUser } = useStore();
+  const a = aiAccess(account, user, today);
+  const sub = a.sub ? `${a.sub.plan === 'year' ? 'Yearly' : 'Monthly'} plan, ${PLANS[a.sub.plan].price} ${PLANS[a.sub.plan].per}`
+    : a.included ? `Included until ${a.untilText}` : `Your included year ended on ${a.untilText}`;
+  return (
+    <>
+      <button className="list-row" onClick={() => nav.switchTab('cook', { name: 'assistant', params: { t: Date.now() } })}>
+        <div className="round-ico"><Icon name="spark" size={18} /></div>
+        <div className="grow"><div>Kitchen assistant</div><div className="sub">{sub}</div></div>
+        <Icon name="chevron" size={18} />
+      </button>
+      {a.sub && <button className="link" style={{ margin: '2px 0 8px 56px' }} onClick={() => { updateUser((u) => { delete u.aiSub; }); toast('Preview: plan cancelled. In the app this is done in the store settings.'); }}>Cancel plan (preview)</button>}
     </>
   );
 }
