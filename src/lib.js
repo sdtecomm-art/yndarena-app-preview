@@ -19,13 +19,15 @@ export const daysBetween = (a, b) => Math.round((b - a) / DAY);
 export { MONTHS };
 
 // Care plan (2026-10-30, owner update): reminders to CHECK the boards, set by how often they are used.
-// Frequent: 14 days (shown as "about every 10 to 14 days"). Regular: one calendar month. Occasional: 42 days.
+// v18.1 (2026-12-08, owner): aligned with Yndarena's printed care guide (Frequent every 20 days, Regular 30 to 40,
+// Occasional 45 to 60). The reminder lands at the start of each window: Frequent 20 days, Regular one calendar
+// month, Occasional 45 days. These are guides; the water test decides whether to oil.
 // The plan repeats while reminders are on; there is no last check. It counts from the day the boards came home,
 // then from the last real care: a water test, or the day the boards were oiled. Opening the app never moves it.
 export const CARE_USAGE = {
-  frequent: { label: 'Frequent', hint: 'about every 10 to 14 days', days: 14 },
-  regular: { label: 'Regular', hint: 'about once a month', months: 1 },
-  occasional: { label: 'Occasional', hint: 'about every 6 weeks', days: 42 },
+  frequent: { label: 'Frequent', hint: 'about every 20 days', days: 20 },
+  regular: { label: 'Regular', hint: 'about every 30 to 40 days', months: 1 },
+  occasional: { label: 'Occasional', hint: 'about every 45 to 60 days', days: 45 },
 };
 export const usageOf = (care) => (CARE_USAGE[care?.usage] ? care.usage : 'regular');
 
