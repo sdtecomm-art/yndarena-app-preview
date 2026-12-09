@@ -85,6 +85,7 @@ export default async function handler(req, res) {
   const family = (Array.isArray(ctx.family) ? ctx.family : []).slice(0, 30).map((f) => ({
     id: String(f.id), name: String(f.name || '').slice(0, 80), time: Number(f.time) || 0, family: true,
     ing: (Array.isArray(f.ing) ? f.ing : []).slice(0, 30).map((x) => String(x).slice(0, 80)),
+    contains: (Array.isArray(f.contains) ? f.contains : []).slice(0, 12).map((x) => String(x).slice(0, 20)), checked: !!f.checked,
   }));
   const find = (id) => RECIPES.find((r) => r.id === id) || family.find((f) => f.id === id);
   const plan = Array.isArray(ctx.plan) ? ctx.plan.slice(0, 7).map((d) => `${d.date}: ${find(d.id)?.name || 'empty'} (${d.id})`).join('; ') : '';
@@ -94,7 +95,7 @@ export default async function handler(req, res) {
     `Today is ${dates[0]}. Nights you can plan: ${dates.join(', ')}.`,
     `Saved choices: ${ctx.prefs?.people || 4} people, diet ${ctx.prefs?.diet || 'all'}, avoids ${(ctx.prefs?.avoid || []).join(', ') || 'nothing'}, up to ${ctx.prefs?.maxTime || 45} min.`,
     plan ? `Current plan: ${plan}.` : 'No plan yet this week.',
-    family.length ? `Family recipes: ${family.map((f) => `${f.id} | ${f.name}`).join('; ')}.` : 'No family recipes saved.',
+    family.length ? `Family recipes: ${family.map((f) => `${f.id} | ${f.name}${f.contains.length ? ` (contains ${f.contains.join(', ')})` : ''}${f.checked ? '' : ' (contents not marked: say so before using it with foods to avoid)'}`).join('; ')}.` : 'No family recipes saved.',
   ].join('\n');
 
   const messages = history.map((m, i) => ({

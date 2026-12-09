@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { TopBar, Button, Icon, Chip, useToast, ConfirmTap, readPhoto, Art } from '../ui.jsx';
-import { BOARDS, BOARD_ORDER, byId } from '../data/recipes.js';
+import { BOARDS, BOARD_ORDER, AVOID, byId } from '../data/recipes.js';
 import { uid } from '../lib.js';
 
 // Family recipes (v15, 2026-12-06): the recipes of the house, kept with a photo of the card as it is.
@@ -48,7 +48,7 @@ export function FamilyEdit({ params = {} }) {
   const nav = useNav();
   const toast = useToast();
   const prev = familyOf(user).find((f) => f.id === params.id);
-  const [v, setV] = useState(() => prev ? { ...prev, ingText: (prev.ing || []).join('\n') } : { name: '', photo: null, ingText: '', time: '', boards: [], notes: '' });
+  const [v, setV] = useState(() => prev ? { contains: [], checked: false, ...prev, ingText: (prev.ing || []).join('\n') } : { name: '', photo: null, ingText: '', time: '', boards: [], notes: '', contains: [], checked: false });
   const [busy, setBusy] = useState(false);
   const pick = async (e) => {
     const file = e.target.files?.[0]; if (!file) return;
@@ -56,9 +56,11 @@ export function FamilyEdit({ params = {} }) {
     try { const photo = await readPhoto(file); setV((x) => ({ ...x, photo })); } catch (err) { toast('That photo couldn’t be read. Try another.'); }
     setBusy(false);
   };
+  // v20: what is in it, so a plan that leaves out gluten or meat can tell. Any answer, "None of these" included, marks it checked.
+  const toggleContains = (a) => setV((x) => ({ ...x, checked: true, contains: x.contains.includes(a) ? x.contains.filter((y) => y !== a) : [...x.contains, a] }));
   const toggleBoard = (b) => setV((x) => ({ ...x, boards: x.boards.includes(b) ? x.boards.filter((y) => y !== b) : [...x.boards, b] }));
   const save = () => {
-    const rec = { id: prev?.id || uid('fam'), name: v.name.trim().slice(0, 80), photo: v.photo, ing: v.ingText.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 40), time: Number(v.time) || '', boards: v.boards, notes: v.notes.trim().slice(0, 2000), addedAt: prev?.addedAt || new Date().toISOString() };
+    const rec = { id: prev?.id || uid('fam'), name: v.name.trim().slice(0, 80), photo: v.photo, ing: v.ingText.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 40), time: Number(v.time) || '', boards: v.boards, contains: v.contains, checked: v.checked, notes: v.notes.trim().slice(0, 2000), addedAt: prev?.addedAt || new Date().toISOString() };
     try {
       updateUser((u) => {
         u.cook = u.cook || {};
@@ -98,6 +100,13 @@ export function FamilyEdit({ params = {} }) {
 
         <div className="g-q">Boards it uses</div>
         <div className="g-types">{BOARD_ORDER.map((b) => <Chip key={b} active={v.boards.includes(b)} onClick={() => toggleBoard(b)}>{BOARDS[b].name}</Chip>)}</div>
+
+        <div className="g-q">What’s in it · optional</div>
+        <div className="g-types">
+          {AVOID.map(([id, l]) => <Chip key={id} active={v.contains.includes(id)} onClick={() => toggleContains(id)}>{l}</Chip>)}
+          <Chip active={v.checked && !v.contains.length} onClick={() => setV((x) => ({ ...x, checked: !(x.checked && !x.contains.length), contains: [] }))}>None of these</Chip>
+        </div>
+        <p className="small muted" style={{ margin: '6px 0 0' }}>So your week plan can tell when it fits.</p>
 
         <label className="field" style={{ marginTop: 18, width: 140 }}><span className="label">Minutes · optional</span>
           <input className="input" type="number" inputMode="numeric" min="0" value={v.time} onChange={(e) => setV({ ...v, time: e.target.value })} /></label>

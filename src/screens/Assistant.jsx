@@ -3,13 +3,35 @@ import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { TopBar, Button, Icon, Chip, useToast, Art } from '../ui.jsx';
 import { iso, fromIso, DAY, fmtDate, addMonthClamped, daysBetween } from '../lib.js';
-import { byId, familyList } from '../data/recipes.js';
+import { byId, familyList, RECIPES, itemKey } from '../data/recipes.js';
 
 // Kitchen assistant (v17, voice in v17.1): talk or type, and it plans the week from Yndarena's recipes and the family recipes.
 // It proposes; the plan changes only when the person taps "Use this plan". 15 messages a week per Home, back on
 // Sunday (owner, 2026-12-07: a cap of about 2x average use). In this preview the count lives in the app; the real
 // service counts on the server, per account, with a monthly cost ceiling behind it.
 export const WEEKLY_MESSAGES = 15;
+
+// v20 (2026-12-09): when the assistant can't answer (no connection, service down), the app still answers the
+// simplest question itself: dinners that use what the person named. No AI, just the recipe library.
+const STOP = new Set(['what', 'can', 'make', 'have', 'with', 'tonight', 'dinner', 'dinners', 'something', 'some', 'and', 'the', 'for', 'this', 'week', 'quick', 'need', 'got', 'any', 'using', 'use', 'left', 'want']);
+export function localMatches(text, limit = 3) {
+  const t = text.toLowerCase();
+  const words = [...new Set(t.replace(/[^a-z\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map(itemKey))];
+  const veg = /\bvegan\b/.test(t) ? ['vegan'] : /vegetarian|meatless/.test(t) ? ['vegetarian', 'vegan'] : null;
+  const quick = /quick|fast|tonight|20 min|30 min/.test(t);
+  if (!words.length && !veg) return [];
+  return [...RECIPES, ...familyList()]
+    .filter((r) => !veg || veg.includes(r.diet))
+    .map((r) => {
+      const hay = [r.name, ...r.ing.map((x) => x[2])].map((x) => x.toLowerCase()).join(' | ');
+      const keys = hay.split(/[^a-z]+/).map(itemKey);
+      const score = words.filter((w) => keys.includes(w)).length;
+      return { r, score };
+    })
+    .filter((x) => x.score > 0 || (veg && !words.length))
+    .sort((a, b) => b.score - a.score || (quick ? (a.r.time || 99) - (b.r.time || 99) : 0))
+    .slice(0, limit).map((x) => x.r);
+}
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const STARTERS = [
   'Four quick dinners this week, no fish',
@@ -62,6 +84,7 @@ export default function Assistant({ params = {} }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [fallback, setFallback] = useState(null);
   const end = useRef(null);
   const [voice, setVoice] = useState(null); // null | 'recording' | 'transcribing'
   const [secs, setSecs] = useState(0);
@@ -118,7 +141,7 @@ export default function Assistant({ params = {} }) {
   const send = async (raw) => {
     const content = raw.trim();
     if (!content || busy || !left) return;
-    setError(null); setBusy(true); setText('');
+    setError(null); setFallback(null); setBusy(true); setText('');
     const history = [...ai.messages.map(({ role, content: c }) => ({ role, content: c })), { role: 'user', content }];
     updateUser((u) => { const a = aiOf(u, today); a.messages = [...a.messages, { role: 'user', content }]; u.ai = a; });
     const cook = user.cook || {};
@@ -126,7 +149,7 @@ export default function Assistant({ params = {} }) {
       today: iso(today),
       prefs: cook.prefs || null,
       plan: cook.plan?.days?.filter((d) => d.date >= iso(today)) || [],
-      family: familyList().map((f) => ({ id: f.id, name: f.name, time: f.time, ing: f.lines })),
+      family: familyList().map((f) => ({ id: f.id, name: f.name, time: f.time, ing: f.lines, contains: f.contains, checked: f.checked })),
     };
     try {
       const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history, context }) });
@@ -138,6 +161,7 @@ export default function Assistant({ params = {} }) {
       updateUser((u) => { const a = aiOf(u, today); a.messages = a.messages.slice(0, -1); u.ai = a; });
       setText(content);
       setError(ERRORS[e.message] || 'That didn’t go through. Try again.');
+      setFallback(localMatches(content));
     } finally { setBusy(false); }
   };
 
@@ -178,6 +202,19 @@ export default function Assistant({ params = {} }) {
         ))}
         {busy && <div className="ai-msg is-assistant"><div className="ai-bubble ai-typing" aria-label="Planning"><span /><span /><span /></div></div>}
         {error && <p className="small ai-error" role="alert">{error}</p>}
+        {fallback && (
+          <div className="ai-fallback">
+            <div className="eyebrow">{fallback.length ? 'Meanwhile, from your dinners' : 'Meanwhile'}</div>
+            {fallback.map((r) => (
+              <button key={r.id} className="cook-row" onClick={() => nav.push('recipe', { id: r.id, people: user.cook?.prefs?.people || 4 })}>
+                <span className={'cook-dot is-' + r.diet} aria-hidden="true" />
+                <span className="grow"><span className="cook-row-t">{r.name}</span><span className="cook-row-s">{r.time ? `${r.time} min` : 'Family recipe'}</span></span>
+                <Icon name="chevron" size={16} />
+              </button>
+            ))}
+            <button className="link" style={{ marginTop: 10 }} onClick={() => nav.push(fallback.length ? 'recipes' : 'cook-setup')}>{fallback.length ? 'See all dinners' : 'Plan by hand'}</button>
+          </div>
+        )}
         <div ref={end} />
       </div>
       {access.active && <div className="ai-compose">

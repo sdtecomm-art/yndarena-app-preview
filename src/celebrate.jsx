@@ -77,6 +77,13 @@ export function Celebration({ item, onDone, sound = true, onSound, embedded = fa
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => { setLeaving(true); setTimeout(onDone, 380); };
+  // v20: keyboard and screen readers. Focus lands on Continue; Escape closes it like Continue.
+  useEffect(() => {
+    root.current?.querySelector('.cel-btn')?.focus({ preventScroll: true });
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div ref={root} className={'cel cel-' + tier + (leaving ? ' is-leaving' : '') + (embedded ? ' is-embedded' : '')} role="dialog" aria-modal="true" aria-label={item.title}>
       <div className="cel-glow" aria-hidden="true" />

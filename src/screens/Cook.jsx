@@ -8,7 +8,7 @@ import { IS_PREVIEW } from '../data/links.js';
 import { rhythm, rhythmLine, cookedOn, MILESTONES } from '../rhythm.js';
 import { notifyOf } from '../notify.js';
 import { askPermission } from '../push.js';
-import { AssistantCard } from './Assistant.jsx';
+import { AssistantCard, localMatches } from './Assistant.jsx';
 import spineM from '../media/product/yndarena-board-spine-m.webp';
 import spineV from '../media/product/yndarena-board-spine-v.webp';
 import spineC from '../media/product/yndarena-board-spine-c.webp';
@@ -18,7 +18,7 @@ import spineC from '../media/product/yndarena-board-spine-c.webp';
 const SPINE = { m: spineM, v: spineV, c: spineC };
 import {
   RECIPES, AISLES, BOARDS, BOARD_ORDER, STAPLES, SAFE, LEFTOVERS, DIETS, AVOID, TIMES,
-  byId, fits, pickDinners, ingText, qtyText, unitText, listQty, familyList,
+  byId, fits, pickDinners, ingText, qtyText, unitText, listQty, familyList, itemKey, parseLine, familyUnchecked, familyConflicts,
 } from '../data/recipes.js';
 
 // Cook (v12): plan the week's dinners, get one shopping list, prep with the right board.
@@ -56,6 +56,7 @@ export default function Cook() {
       <header className="care-head pad">
         <h1 className="display-l">Cook</h1>
       </header>
+      {tonight(user, today) && <section className="pad" aria-label="Tonight" style={{ marginBottom: 18 }}><div className="section-label"><span>Tonight</span></div><TonightCard r={tonight(user, today)} /></section>}
       <div className="pad"><AssistantCard planned={!!plan} /></div>
       {plan ? <WeekPlan plan={plan} people={people} /> : (
         <section className="pad cook-start">
@@ -76,13 +77,13 @@ export function Recipes() {
   const nav = useNav();
   const people = cookOf(user).prefs?.people || 4;
   const [filter, setFilter] = useState('all');
-  const list = RECIPES.filter((r) => filter === 'all' || r.diet === filter);
+  const list = RECIPES.filter((r) => filter === 'all' || (filter === 'quick' ? r.time <= 20 : r.diet === filter)).sort((a, b) => (filter === 'quick' ? a.time - b.time : 0));
   return (
     <>
       <TopBar title="All dinners" />
       <section className="pad cook-all" aria-label="All dinners">
         <div className="g-types">
-          {[['all', 'All'], ['meat', 'Meat'], ['fish', 'Fish'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']].map(([id, l]) => <Chip key={id} active={filter === id} onClick={() => setFilter(id)}>{l}</Chip>)}
+          {[['all', 'All'], ['quick', '20 min or less'], ['meat', 'Meat'], ['fish', 'Fish'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']].map(([id, l]) => <Chip key={id} active={filter === id} onClick={() => setFilter(id)}>{l}</Chip>)}
         </div>
         <div className="cook-rows">
           {list.map((r) => <RecipeRow key={r.id} r={r} onOpen={() => nav.push('recipe', { id: r.id, people })} />)}
@@ -114,7 +115,7 @@ function WeekPlan({ plan, people }) {
   const have = cookOf(user).have || {};
   const toBuy = items.filter((i) => !i.staple && !have[i.key]).length;
   const [swapIdx, setSwapIdx] = useState(null);
-  const useFamily = (idx, id) => { updateUser((u) => { u.cook.plan.days[idx].id = id; }); setSwapIdx(null); };
+  const useFamily = (idx, id) => { updateUser((u) => { u.cook.plan.days[idx].id = id; }); setSwapIdx(null); toast(`${byId(id).name.split(' with ')[0]} is on ${DOW_LONG[fromIso(plan.days[idx].date).getUTCDay()]}.`); };
   const swap = (idx) => {
     const ids = plan.days.map((d) => d.id);
     const keep = ids.map((id, i) => (i === idx ? null : id));
@@ -138,20 +139,48 @@ function WeekPlan({ plan, people }) {
           return (
             <div key={d.date} className={'cook-night' + (isToday ? ' is-today' : '')}>
               <div className="cook-day"><span>{isToday ? 'Tonight' : DOW[date.getUTCDay()]}</span><small>{date.getUTCDate()}</small></div>
-              {r ? <RecipeRow r={r} onOpen={() => nav.push('recipe', { id: r.id, people })} right={<span />} /> : <div className="cook-row is-empty grow">Nothing fits. Change your choices.</div>}
+              {r ? <RecipeRow r={r} onOpen={() => nav.push('recipe', { id: r.id, people })} right={<span />} /> : <button className="cook-row is-empty grow" onClick={() => setSwapIdx(i)}>Open night. Pick a dinner</button>}
               {r && cookedOn(user, d.date, r.id)
                 ? <span className="cook-done" aria-label="Cooked"><Icon name="check" size={18} /></span>
-                : <button className="cook-swap" aria-label={`Swap ${DOW_LONG[date.getUTCDay()]}’s dinner`} onClick={() => (familyList().length ? setSwapIdx(i) : swap(i))}><Icon name="shuffle" size={18} /></button>}
+                : <button className="cook-swap" aria-label={`Swap ${DOW_LONG[date.getUTCDay()]}’s dinner`} onClick={() => setSwapIdx(i)}><Icon name="shuffle" size={18} /></button>}
             </div>
           );
         })}
       </div>
       <Sheet open={swapIdx !== null} onClose={() => setSwapIdx(null)} title="Change this dinner">
-        <Button block variant="ghost" icon="shuffle" onClick={() => swap(swapIdx)}>Another Yndarena dinner</Button>
-        <div className="section-label" style={{ marginTop: 18 }}><span>From your family</span></div>
+        {/* v20: pick the exact dinner. Only the ones that fit the plan's choices and aren't already in the week. */}
+        {swapIdx !== null && (() => {
+          const inWeek = new Set(plan.days.map((d) => d.id));
+          const opts = RECIPES.filter((r) => fits(r, prefs) && !inWeek.has(r.id)).sort((a, b) => a.time - b.time);
+          return (
+            <>
+              {opts.length > 1 && <Button block variant="ghost" icon="shuffle" onClick={() => swap(swapIdx)}>Surprise me</Button>}
+              <div className="section-label" style={{ marginTop: opts.length > 1 ? 18 : 0 }}><span>Dinners that fit · {opts.length}</span></div>
+              {opts.length ? <div className="cook-rows">{opts.map((r) => <RecipeRow key={r.id} r={r} onOpen={() => useFamily(swapIdx, r.id)} right={<span />} />)}</div>
+                : <><p className="small" style={{ marginTop: 4 }}>Every dinner that fits your choices is already in your week.</p>
+                  <Button block variant="ghost" small onClick={() => { setSwapIdx(null); nav.push('cook-setup'); }}>Change your choices</Button></>}
+            </>
+          );
+        })()}
+        {familyList().length > 0 && <div className="section-label" style={{ marginTop: 18 }}><span>From your family</span></div>}
         <div className="cook-rows">
-          {familyList().map((f) => <RecipeRow key={f.id} r={f} onOpen={() => useFamily(swapIdx, f.id)} right={<span />} />)}
+          {familyList().map((f) => {
+            const clash = familyConflicts(f, prefs).map((a) => AVOID.find(([id]) => id === a)[1].toLowerCase());
+            const unknown = familyUnchecked(f, prefs);
+            const note = clash.length ? `Has ${clash.join(', ')}, which this plan leaves out` : unknown.length ? `Not checked: ${unknown.join(', ')}` : !f.lines.length ? 'No ingredients saved' : null;
+            return (
+              <button key={f.id} className={'cook-row' + (clash.length ? ' is-blocked' : '')} disabled={!!clash.length} onClick={() => useFamily(swapIdx, f.id)}>
+                <span className="cook-dot is-family" aria-hidden="true" />
+                <span className="grow">
+                  <span className="cook-row-t">{f.name}</span>
+                  <span className="cook-row-s">{f.time ? `${f.time} min` : 'Family recipe'}</span>
+                  {note && <span className={'cook-row-warn' + (clash.length ? '' : ' is-check')}>{!clash.length && unknown.length ? <Icon name="info" size={13} /> : null}{note}</span>}
+                </span>
+              </button>
+            );
+          })}
         </div>
+        {familyList().length > 0 && (prefs.avoid.length > 0 || prefs.diet !== 'all') && <p className="small muted" style={{ marginTop: 10 }}>Family recipes are checked only for what you marked in them. Edit a recipe to say what it contains.</p>}
       </Sheet>
       <div className="cook-actions">
         <Button block onClick={() => nav.push('shopping')}>Shopping list · {toBuy} to buy</Button>
@@ -164,6 +193,72 @@ function WeekPlan({ plan, people }) {
           render={(armed, tap) => <Button block variant="text" onClick={tap}>{armed ? 'Tap again to delete' : 'Delete plan'}</Button>} />
       </div>
     </section>
+  );
+}
+
+// ---------- Tonight (v20, 2026-12-09) ----------
+// The dinner of the day comes first, with one clear action: start cooking. If the day changed, two ways out that
+// never need the assistant: something quicker that still fits the plan, or a dinner from what is already at home.
+export function setTonightDinner(u, id, today) {
+  u.cook = u.cook || {};
+  const day = iso(today);
+  const p = u.cook.plan;
+  if (p?.days?.length && p.days[p.days.length - 1].date >= day) {
+    const d = p.days.find((x) => x.date === day);
+    if (d) d.id = id; else { p.days.push({ date: day, id }); p.days.sort((a, b) => (a.date < b.date ? -1 : 1)); }
+  } else {
+    u.cook.plan = { seed: Date.now(), createdAt: day, days: [{ date: day, id }] };
+    u.cook.have = {};
+  }
+}
+export function TonightCard({ r }) {
+  const { user, updateUser, today } = useStore();
+  const nav = useNav();
+  const toast = useToast();
+  const [sheet, setSheet] = useState(null); // 'quick' | 'have'
+  const [have, setHave] = useState('');
+  const people = cookOf(user).prefs?.people || 4;
+  const prefs = { ...DEFAULT_PREFS, ...cookOf(user).prefs };
+  const inWeek = new Set((cookOf(user).plan?.days || []).map((d) => d.id));
+  const quick = RECIPES.filter((x) => x.time <= Math.min(20, (r?.time || 99) - 5) && fits(x, { ...prefs, maxTime: 999 }) && !inWeek.has(x.id)).sort((a, b) => a.time - b.time).slice(0, 4);
+  const found = have.trim().length > 2 ? localMatches(have, 6).filter((x) => x.family || fits(x, { ...prefs, maxTime: 999 })) : [];
+  const choose = (x) => {
+    updateUser((u) => setTonightDinner(u, x.id, today));
+    setSheet(null); setHave('');
+    toast(`Tonight: ${x.name}.`);
+  };
+  const open = (x) => nav.switchTab('cook', { name: 'recipe', params: { id: x.id, people } });
+  return (
+    <div className="tonight">
+      {r ? (
+        <>
+          <button className="tonight-main" onClick={() => open(r)}>
+            <span className="round-ico is-3d"><Art name="cook" size={34} /></span>
+            <span className="grow"><span className="tonight-t">{r.name}</span><span className="small">{r.time ? `${r.time} min · ` : ''}{people} {people === 1 ? 'person' : 'people'}</span></span>
+          </button>
+          <Button block onClick={() => open(r)}>Start cooking</Button>
+        </>
+      ) : null}
+      <div className="tonight-alt">
+        <Button small variant="ghost" className="grow" onClick={() => setSheet('quick')}>{r ? 'Something quicker' : 'Quick dinner'}</Button>
+        <Button small variant="ghost" className="grow" onClick={() => setSheet('have')}>Use what I have</Button>
+      </div>
+      <Sheet open={sheet === 'quick'} onClose={() => setSheet(null)} title={r ? 'Something quicker tonight' : 'A quick dinner tonight'}>
+        {quick.length ? (
+          <>
+            <p className="small muted" style={{ marginTop: 0 }}>20 minutes or less, with your plan’s choices.</p>
+            <div className="cook-rows">{quick.map((x) => <RecipeRow key={x.id} r={x} onOpen={() => choose(x)} right={<span className="small">Use</span>} />)}</div>
+          </>
+        ) : <p className="body" style={{ marginTop: 0 }}>Nothing quicker fits your plan’s choices. Try “Use what I have”.</p>}
+      </Sheet>
+      <Sheet open={sheet === 'have'} onClose={() => setSheet(null)} title="What do you have?">
+        <input className="input" value={have} maxLength={120} placeholder="Chicken, rice, peppers" aria-label="What you have at home" onChange={(e) => setHave(e.target.value)} />
+        <p className="small muted" style={{ margin: '8px 0 0' }}>Dinners from Yndarena and your family recipes that use it. Works without a connection.</p>
+        {have.trim().length > 2 && (found.length
+          ? <div className="cook-rows" style={{ marginTop: 8 }}>{found.map((x) => <RecipeRow key={x.id} r={x} onOpen={() => choose(x)} right={<span className="small">Use</span>} />)}</div>
+          : <p className="body">No dinner uses that yet. Try one main ingredient, like chicken or beans.</p>)}
+      </Sheet>
+    </div>
   );
 }
 
@@ -236,7 +331,8 @@ export function CookSetup() {
       u.cook.plan = { seed, createdAt: iso(today), days: dates.map((date, i) => ({ date, id: ids[i] })) };
       u.cook.have = {};
     });
-    toast(`${dates.length} dinners planned.`);
+    const n = ids.filter(Boolean).length, open = dates.length - n;
+    toast(open ? `${n} ${n === 1 ? 'dinner' : 'dinners'} planned. ${open} ${open === 1 ? 'night is' : 'nights are'} open.` : `${n} ${n === 1 ? 'dinner' : 'dinners'} planned.`);
     nav.pop();
   };
   return (
@@ -274,8 +370,8 @@ export function CookSetup() {
             <button onClick={() => { const v = Math.min(180, customMin + 5); setCustomMin(v); setMaxTime(v); }} aria-label="More minutes"><Icon name="plus" size={18} /></button>
           </div>
         )}
-        {pool < dates.length && <p className="small" style={{ marginTop: 18 }}>Only {pool} {pool === 1 ? 'dinner fits' : 'dinners fit'}. Pick fewer nights or loosen a filter.</p>}
-        <Button block style={{ marginTop: 10 }} disabled={!dates.length || !pool} onClick={make}>{dates.length ? `Plan ${dates.length} ${dates.length === 1 ? 'dinner' : 'dinners'}` : 'Pick at least one night'}</Button>
+        {pool < dates.length && <p className="small" style={{ marginTop: 18 }}>Only {pool} {pool === 1 ? 'dinner fits' : 'dinners fit'}. The other {dates.length - pool} {dates.length - pool === 1 ? 'night stays' : 'nights stay'} open for a family recipe, or loosen a filter.</p>}
+        <Button block style={{ marginTop: 10 }} disabled={!dates.length || !pool} onClick={make}>{!dates.length ? 'Pick at least one night' : pool < dates.length ? `Plan ${pool} of ${dates.length} nights` : `Plan ${dates.length} ${dates.length === 1 ? 'dinner' : 'dinners'}`}</Button>
       </div>
     </>
   );
@@ -360,26 +456,58 @@ export function Recipe({ params }) {
 }
 
 // ---------- Shopping list ----------
+// v20 (2026-12-09): one line per thing to buy. "1 egg" and "8 eggs" add up; a family line that names the same thing
+// ("3 cloves garlic") joins Yndarena's line; what can't be added up is shown next to it, never as a second garlic.
+// A family recipe with no ingredients saved is listed apart, so the list never looks complete when it isn't.
 export function shoppingItems(plan, people) {
   const map = new Map();
+  const family = [];
   for (const d of plan.days) {
     const r = byId(d.id); if (!r) continue;
+    if (r.family) { family.push(r); continue; }
     const scale = people / r.servings;
     for (const [q, u, item, aisle] of r.ing) {
-      const key = (item + '|' + u).toLowerCase();
-      const cur = map.get(key) || { key, item, unit: u, aisle, q: 0, staple: STAPLES.has(item), for: new Set() };
+      const key = itemKey(item) + '|' + u;
+      const cur = map.get(key) || { key, item, unit: u, aisle, q: 0, staple: STAPLES.has(item), for: new Set(), also: [] };
+      if (q * scale > 1 && /s$/.test(item) && !/s$/.test(cur.item)) cur.item = item; // keep the plural form for the line
       cur.q += q * scale; cur.for.add(r.name);
       map.set(key, cur);
     }
   }
-  return [...map.values()].map((x) => ({ ...x, q: listQty(x.q, x.unit), for: [...x.for] }));
+  for (const r of family) {
+    for (const line of r.lines) {
+      const p = parseLine(line);
+      const k = itemKey(p.item);
+      const same = p.q && map.get(k + '|' + p.unit);
+      const named = same || [...map.values()].find((x) => x.key.split('|')[0] === k);
+      if (same) { same.q += p.q; same.for.add(r.name); continue; }
+      if (named) { named.also.push(line); named.for.add(r.name); continue; }
+      const key = 'fam|' + k + '|' + p.unit;
+      const cur = map.get(key) || { key, item: line, unit: '', aisle: 'O', q: 0, staple: false, free: true, for: new Set(), also: [] };
+      if (cur.item !== line) cur.also.push(line);
+      cur.for.add(r.name);
+      map.set(key, cur);
+    }
+  }
+  const items = [...map.values()].map((x) => ({ ...x, q: x.free ? 0 : listQty(x.q, x.unit), for: [...x.for] }));
+  // Plural or singular by the final amount: 1 egg, 9 eggs.
+  for (const i of items) if (!i.unit && !i.free && i.aisle !== 'S') i.item = i.q > 1 ? plural(i.item) : singular(i.item);
+  items.missing = [...new Map(family.filter((r) => !r.lines.length).map((r) => [r.id, r])).values()];
+  return items;
 }
+const lastWord = (w, f) => w.replace(/(\S+)$/, (x) => f(x));
+const singular = (w) => (w.includes('(') ? w : lastWord(w, (x) => x.replace(/ies$/, 'y').replace(/(tomato|potato)es$/, '$1').replace(/(ch|sh)es$/, '$1').replace(/([^s])s$/, '$1')));
+const plural = (w) => (w.includes('(') || /s$/.test(w) ? w : lastWord(w, (x) => (/[^aeiou]y$/.test(x) ? x.slice(0, -1) + 'ies' : /(tomato|potato)$/.test(x) ? x + 'es' : /(ch|sh)$/.test(x) ? x + 'es' : x + 's')));
 // Spices, oils and staples are bought by the jar or bottle: name only, no added-up teaspoons.
-const itemLine = (i) => (i.aisle === 'S' || i.staple ? i.item[0].toUpperCase() + i.item.slice(1) : [qtyText(i.q), unitText(i.q, i.unit), i.item].filter(Boolean).join(' '));
+const itemLine = (i) => {
+  const base = i.free || i.aisle === 'S' || i.staple ? i.item[0].toUpperCase() + i.item.slice(1) : [qtyText(i.q), unitText(i.q, i.unit), i.item].filter(Boolean).join(' ');
+  return i.also?.length ? `${base}, plus ${i.also.join(', ')}` : base;
+};
 
 export function Shopping() {
   const { user, updateUser, today } = useStore();
   const toast = useToast();
+  const nav = useNav();
   const plan = activePlan(user, today);
   const people = cookOf(user).prefs?.people || 4;
   const have = cookOf(user).have || {};
@@ -403,6 +531,13 @@ export function Shopping() {
       <TopBar title="Shopping list" right={<button className="link" onClick={share}>Share</button>} />
       <div className="pad shop">
         <p className="small" style={{ marginTop: 0 }}>{left.length} to buy</p>
+        {items.missing?.map((r) => (
+          <div key={r.id} className="shop-missing" role="note">
+            <Icon name="info" size={16} />
+            <span className="grow"><strong>{r.name}</strong> has no ingredients saved, so nothing for it is on this list.</span>
+            <button className="link" onClick={() => nav.push('family-edit', { id: r.id })}>Add them</button>
+          </div>
+        ))}
         {AISLES.map(([a, label]) => {
           const xs = buy.filter((i) => i.aisle === a);
           if (!xs.length) return null;

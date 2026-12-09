@@ -205,14 +205,39 @@ export function ConfirmTap({ render, onConfirm, ms = 3500 }) {
 // ---------- Sheet ----------
 export function Sheet({ open, onClose, title, children, tall }) {
   const [show, setShow] = useState(open);
+  const box = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => { if (open) setShow(true); }, [open]);
+  // v20 (2026-12-09): a real modal. Focus moves in and stays in, Escape closes, the screen behind is inert,
+  // and focus goes back to what opened it.
+  useEffect(() => {
+    if (!open || !show) return;
+    const before = document.activeElement;
+    const host = document.getElementById('sheet-root');
+    const behind = host?.parentElement ? [...host.parentElement.children].filter((x) => x !== host && !x.inert && !x.classList.contains('toast')) : [];
+    const els = () => [...(box.current?.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])') || [])];
+    behind.forEach((x) => { x.inert = true; });
+    requestAnimationFrame(() => { const f = els(); (f.find((x) => !x.matches('.sheet-head .icon-btn')) || f[0] || box.current)?.focus({ preventScroll: true }); });
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeRef.current?.(); return; }
+      if (e.key !== 'Tab') return;
+      const f = els(); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!box.current.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => { document.removeEventListener('keydown', onKey, true); behind.forEach((x) => { x.inert = false; }); before?.focus?.({ preventScroll: true }); };
+  }, [open, show]);
   if (!show) return null;
   // Sheets render above the tab bar, inside the phone frame.
   const host = document.getElementById('sheet-root') || document.body;
   return createPortal(
     <div className={'sheet-wrap' + (open ? ' is-open' : ' is-closing')} onAnimationEnd={() => !open && setShow(false)}>
       <div className="sheet-scrim" onClick={onClose} />
-      <div className={'sheet' + (tall ? ' is-tall' : '')} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} tabIndex={-1} className={'sheet' + (tall ? ' is-tall' : '')} role="dialog" aria-modal="true" aria-label={title}>
         <div className="sheet-grip" />
         {title && (
           <div className="sheet-head">

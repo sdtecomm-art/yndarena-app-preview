@@ -129,7 +129,7 @@ export default function Auth({ onSignedIn, initialEmail = '', onAllProducts }) {
                 <span>Send me occasional news and ideas from Yndarena. Optional, and you can change it anytime.</span>
               </label>
             </div>
-            <p className="small muted" style={{ marginTop: 14 }}>By creating your Home you agree to the Terms and Privacy Policy. The app is free. No memberships, no paywalls.</p>
+            <p className="small muted" style={{ marginTop: 14 }}>By creating your Home you agree to the Terms and Privacy Policy. The app is free. The kitchen assistant is included for your first 12 months.</p>
             <div className="stack-12" style={{ marginTop: 'auto', paddingTop: 22 }}>
               <Button block onClick={create}>Create my Home</Button>
               <Button block variant="text" onClick={() => setStep('email')}>Use a different email</Button>

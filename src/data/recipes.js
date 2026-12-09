@@ -285,7 +285,7 @@ const DIET_OK = { all: ['meat', 'fish', 'vegetarian', 'vegan'], pescatarian: ['f
 let FAMILY = [];
 export function familyRecipe(f) {
   return {
-    id: f.id, name: f.name, time: Number(f.time) || 0, servings: 4, diet: 'family', protein: 'family', contains: [], safe: null, family: true,
+    id: f.id, name: f.name, time: Number(f.time) || 0, servings: 4, diet: 'family', protein: 'family', contains: f.contains || [], checked: !!f.checked, safe: null, family: true,
     photo: f.photo || null, notes: f.notes || '', lines: f.ing || [], boards: f.boards || [],
     ing: (f.ing || []).map((line) => [0, '', line, 'O']), prep: {}, ahead: [], steps: [],
   };
@@ -339,3 +339,33 @@ export function ingText([q, u, item], scale = 1) {
 }
 // Whole items you can't buy in fractions (2.5 lemons → 3 lemons) round up in the shopping list.
 export function listQty(q, u) { return !u || ['can', 'jar', 'bunch', 'pint', 'clove', 'sprig'].includes(u) ? Math.ceil(q - 0.05) : Math.round(q * 100) / 100; }
+
+// ---------- Shopping list matching (v20, 2026-12-09) ----------
+// One key per thing you buy, whatever the recipe wrote: "egg" and "eggs", "clove" and "cloves" add up.
+export function itemKey(item) {
+  const w = String(item).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/,.*$/, '').trim().replace(/\s+/g, ' ');
+  return w.replace(/(ies)$/, 'y').replace(/(oes)$/, 'o').replace(/(ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/([^s])s$/, '$1');
+}
+const UNIT_WORDS = { clove: 'clove', cloves: 'clove', cup: 'cup', cups: 'cup', lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', oz: 'oz', ounce: 'oz', ounces: 'oz', tbsp: 'tbsp', tablespoon: 'tbsp', tablespoons: 'tbsp', tsp: 'tsp', teaspoon: 'tsp', teaspoons: 'tsp', can: 'can', cans: 'can', jar: 'jar', jars: 'jar', bunch: 'bunch', bunches: 'bunch', pint: 'pint', pints: 'pint', sprig: 'sprig', sprigs: 'sprig' };
+// A family line as typed ("3 cloves garlic", "1 1/2 cups rice", "salt"): amount, unit and item when they can be read.
+export function parseLine(line) {
+  const t = String(line).trim();
+  const m = t.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(.*)$/);
+  if (!m) return { q: null, unit: '', item: t };
+  const n = m[1].includes('/') ? m[1].split(/\s+/).reduce((a, x) => a + (x.includes('/') ? Number(x.split('/')[0]) / Number(x.split('/')[1]) : Number(x)), 0) : Number(m[1]);
+  const words = m[2].split(/\s+/);
+  const unit = UNIT_WORDS[words[0]?.toLowerCase().replace(/\.$/, '')] || '';
+  const item = (unit ? words.slice(1) : words).join(' ').replace(/^of\s+/i, '').trim();
+  return { q: n, unit, item: item || t };
+}
+// What a family recipe leaves unknown against the plan's choices: the person hasn't said what is in it.
+export function familyUnchecked(r, prefs) {
+  if (!r?.family) return [];
+  const avoid = (prefs?.avoid || []).filter((a) => !(r.contains || []).includes(a));
+  const out = r.checked ? [] : avoid.map((a) => AVOID.find(([id]) => id === a)?.[1].toLowerCase()).filter(Boolean);
+  if (prefs?.diet && prefs.diet !== 'all') out.unshift(DIETS.find(([id]) => id === prefs.diet)[1].toLowerCase());
+  return out;
+}
+// A family recipe marked as containing something the plan leaves out.
+export const familyConflicts = (r, prefs) => (r?.family ? (prefs?.avoid || []).filter((a) => (r.contains || []).includes(a)) : []);
+

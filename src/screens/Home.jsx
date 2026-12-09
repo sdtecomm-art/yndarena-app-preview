@@ -2,7 +2,7 @@ import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { Icon, Kicker, Sprig, Button, Art } from '../ui.jsx';
 import { NextStep, ProductStrip, useCareActions, WaterTestFeature, careView } from './Care.jsx';
-import { tonight } from './Cook.jsx';
+import { tonight, TonightCard } from './Cook.jsx';
 import { rhythm, rhythmLine } from '../rhythm.js';
 import { giftInfo, giftWho, fmtShort, whenText, giftChannelText } from '../lib.js';
 import { WORDMARK } from '../assets.js';
@@ -70,18 +70,15 @@ function CookBlock({ user, today }) {
       </div>
       {rhythmLine(rhythm(user, today)) && <p className="small rhythm-line">{rhythmLine(rhythm(user, today))}</p>}
       <div style={{ marginTop: 12 }}>
-        {r ? (
-          <button className="reminder-card tap" onClick={() => nav.switchTab('cook', { name: 'recipe', params: { id: r.id, people } })}>
-            <div className="round-ico is-3d"><Art name="cook" size={34} /></div>
-            <div><div style={{ fontSize: 16, lineHeight: 1.3 }}>{r.name}</div><div className="small">{r.time} min</div></div>
-            <Icon name="chevron" size={18} />
-          </button>
-        ) : (
-          <button className="reminder-card tap" onClick={() => nav.switchTab('cook', { name: 'cook-setup' })}>
-            <div className="round-ico is-3d"><Art name="cook" size={34} /></div>
-            <div style={{ fontSize: 16, lineHeight: 1.3 }}>Plan my week</div>
-            <Icon name="plus" size={18} />
-          </button>
+        {r ? <TonightCard r={r} /> : (
+          <>
+            <button className="reminder-card tap" onClick={() => (user.cook?.plan ? nav.switchTab('cook') : nav.switchTab('cook', { name: 'cook-setup' }))}>
+              <div className="round-ico is-3d"><Art name="cook" size={34} /></div>
+              <div style={{ fontSize: 16, lineHeight: 1.3 }}>{user.cook?.plan ? 'Nothing planned tonight' : 'Plan my week'}</div>
+              <Icon name={user.cook?.plan ? 'chevron' : 'plus'} size={18} />
+            </button>
+            <TonightCard r={null} />
+          </>
         )}
       </div>
     </section>
@@ -157,10 +154,21 @@ export default function Home({ openProfile }) {
   return (
     <div className="home">
       <AppHead onProfile={openProfile} />
-      <div className="pad"><AssistantCard /></div>
-      <CareHero care={user.care} today={today} />
-
-      <CookBlock user={user} today={today} />
+      {/* v20 (2026-12-09): with a dinner tonight, Tonight leads, so it's on the first screen even on a 320 px phone.
+          Without a plan, the assistant leads: planning is the job then. */}
+      {tonight(user, today) ? (
+        <>
+          <CookBlock user={user} today={today} />
+          <CareHero care={user.care} today={today} />
+          <div className="pad section"><AssistantCard planned /></div>
+        </>
+      ) : (
+        <>
+          <div className="pad"><AssistantCard planned={!!user.cook?.plan} /></div>
+          <CareHero care={user.care} today={today} />
+          <CookBlock user={user} today={today} />
+        </>
+      )}
       <GiftBlock gifts={user.gifts} today={today} />
       <GatheringsBlock />
 

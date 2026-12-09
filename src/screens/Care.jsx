@@ -12,7 +12,9 @@ import {
 const MAX_GIFTS = 3;
 
 // Yndarena's existing care video and support address, as used in the care plan emails.
-export const CARE_VIDEO_URL = 'https://yndarenahome.com/wood-care/#video';
+// v20 (2026-12-09): the web page still says the video is in preparation, so the app doesn't link to it yet.
+// Put the real video address here when it is published.
+export const CARE_VIDEO_URL = null;
 export const SUPPORT_EMAIL = 'contact@yndarenahome.com';
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -507,11 +509,13 @@ export function OilGuide() {
             </li>
           ))}
         </ol>
-        <a className="video-link" href={CARE_VIDEO_URL} target="_blank" rel="noreferrer">
-          <span className="play"><Icon name="play" size={14} fill="currentColor" /></span>
-          <span className="grow"><span className="t">Watch the care video</span></span>
-          <Icon name="external" size={16} />
-        </a>
+        {CARE_VIDEO_URL && (
+          <a className="video-link" href={CARE_VIDEO_URL} target="_blank" rel="noreferrer">
+            <span className="play"><Icon name="play" size={14} fill="currentColor" /></span>
+            <span className="grow"><span className="t">Watch the care video</span></span>
+            <Icon name="external" size={16} />
+          </a>
+        )}
         <div className="stack-8" style={{ marginTop: 20 }}>
           {pending ? (
             <>
@@ -693,7 +697,8 @@ export function GiftDates({ startAdd }) {
       </div>
       {gifts.length > 0 && (
         <div style={{ marginTop: 16 }}>
-          <Button block variant="ghost" icon="plus" disabled={gifts.length >= MAX_GIFTS} onClick={() => setEdit(blank())}>Add a date</Button>
+          <Button block variant="ghost" icon="plus" disabled={gifts.length >= MAX_GIFTS} aria-describedby={gifts.length >= MAX_GIFTS ? 'gift-max' : undefined} onClick={() => setEdit(blank())}>Add a date</Button>
+          {gifts.length >= MAX_GIFTS && <p className="small muted" id="gift-max" style={{ margin: '8px 0 0', textAlign: 'center' }}>You can keep up to {MAX_GIFTS} dates. Remove one to add another.</p>}
         </div>
       )}
 
@@ -807,7 +812,8 @@ function GiftEditor({ value, onClose, onSave, onDelete, today }) {
         </fieldset>
         {v.d > daysIn && <div className="err">That day doesn’t exist in {MONTHS[v.m - 1]}{v.once ? ' ' + v.y : ''}.</div>}
         {past && <div className="err">That date has already passed.</div>}
-        <Button block disabled={!valid} onClick={() => onSave(v)}>{v.id ? 'Save changes' : 'Save date'}</Button>
+        {!v.name.trim() && <p className="small muted" id="gift-need" style={{ margin: 0 }}>Add a first name to save this date.</p>}
+        <Button block disabled={!valid} aria-describedby={!v.name.trim() ? 'gift-need' : undefined} onClick={() => onSave(v)}>{v.id ? 'Save changes' : 'Save date'}</Button>
         {v.id && <Button block variant="text" onClick={() => onDelete(v.id)}>Remove this date</Button>}
       </div>
     </Sheet>
