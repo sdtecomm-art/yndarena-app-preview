@@ -2,12 +2,11 @@ import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { Icon, Kicker, Sprig, Button, Art, OffTabLink } from '../ui.jsx';
 import { NextStep, ProductStrip, useCareActions, WaterTestFeature, careView } from './Care.jsx';
-import { tonight, TonightCard } from './Cook.jsx';
+import { tonight, TonightCard, showCookWeek } from './Cook.jsx';
 import { rhythm, rhythmLine } from '../rhythm.js';
 import { giftInfo, giftWho, fmtShort, whenText, giftChannelText } from '../lib.js';
 import { WORDMARK } from '../assets.js';
 import { GatheringCard } from './Gatherings.jsx';
-import { AssistantCard } from './Assistant.jsx';
 import { useShared } from '../gatherings/useShared.js';
 import { host } from '../gatherings/sim.js';
 import { startInstant } from '../gatherings/model.js';
@@ -27,7 +26,30 @@ export function AppHead({ onProfile }) {
   );
 }
 
-// The care plan opens the Home: what it is for, the product, and the next step from the plan's own data.
+// v22.2 (owner, 2026-12-09): the Home shows one line per thing, the detail lives one tap deeper (as in the recipe
+// apps people like). Boards: one row with the next step; the full water test is in Care.
+function BoardsRow({ care, today }) {
+  const act = useCareActions();
+  const v = careView(care, today);
+  return (
+    <section className="section pad" aria-label="Your boards">
+      <div className="section-head" style={{ padding: 0 }}>
+        <h2 className="h2">Your boards</h2>
+        <button className="link" onClick={() => act('care')}>Care</button>
+      </div>
+      <button className={'reminder-card tap home-row' + (v.hot ? ' is-hot' : '')} style={{ marginTop: 12 }} onClick={() => act(v.primary[1] === 'start' ? 'care' : v.primary[1])}>
+        <div className="round-ico is-3d"><Art name={v.key === 'oil' ? 'board-oiling' : 'care-calendar'} size={34} /></div>
+        <div>
+          <div style={{ fontSize: 16, lineHeight: 1.3 }}>{v.key === 'upcoming' ? `Next water test ${v.title}` : v.key === 'oil' ? 'Oil your boards' : v.key === 'due' ? 'Water test due' : v.kicker}</div>
+          <div className="small">{v.primary[0]}</div>
+        </div>
+        <Icon name="chevron" size={18} />
+      </button>
+    </section>
+  );
+}
+
+// eslint-disable-next-line no-unused-vars
 function CareHero({ care, today }) {
   const act = useCareActions();
   return (
@@ -55,13 +77,13 @@ function CookBlock({ user, today }) {
     <section className="section pad" aria-label="Dinner">
       <div className="section-head" style={{ padding: 0 }}>
         <h2 className="h2">{r ? 'Tonight' : 'This week’s dinners'}</h2>
-        <button className="link" onClick={() => nav.switchTab('cook')}>{user.cook?.plan ? 'Your week' : 'Cook'}</button>
+        <button className="link" onClick={() => { showCookWeek(); nav.switchTab('cook'); }}>{user.cook?.plan ? 'Your week' : 'Cook'}</button>
       </div>
       {rhythmLine(rhythm(user, today)) && <p className="small rhythm-line">{rhythmLine(rhythm(user, today))}</p>}
       <div style={{ marginTop: 12 }}>
         {r ? <TonightCard r={r} /> : (
           <>
-            <button className="reminder-card tap" onClick={() => (user.cook?.plan ? nav.switchTab('cook') : nav.switchTab('cook', { name: 'cook-setup' }))}>
+            <button className="reminder-card tap" onClick={() => { showCookWeek(); if (user.cook?.plan) nav.switchTab('cook'); else nav.switchTab('cook', { name: 'cook-setup' }); }}>
               <div className="round-ico is-3d"><Art name="cook" size={34} /></div>
               <div style={{ fontSize: 16, lineHeight: 1.3 }}>{user.cook?.plan ? 'Nothing planned tonight' : 'Plan my week'}</div>
               <Icon name={user.cook?.plan ? 'chevron' : 'plus'} size={18} />
@@ -146,25 +168,13 @@ export default function Home({ openProfile }) {
   return (
     <div className="home">
       <AppHead onProfile={openProfile} />
-      {/* v20 (2026-12-09): with a dinner tonight, Tonight leads, so it's on the first screen even on a 320 px phone.
-          Without a plan, the assistant leads: planning is the job then. */}
-      {tonight(user, today) ? (
-        <>
-          <CookBlock user={user} today={today} />
-          <CareHero care={user.care} today={today} />
-          <div className="pad section"><AssistantCard planned /></div>
-        </>
-      ) : (
-        <>
-          <div className="pad"><AssistantCard planned={!!user.cook?.plan} /></div>
-          <CareHero care={user.care} today={today} />
-          <CookBlock user={user} today={today} />
-        </>
-      )}
+      {/* v22.2: tonight (or planning) first, then the boards, then a date only when it's close. The assistant lives in Cook. */}
+      <CookBlock user={user} today={today} />
+      <BoardsRow care={user.care} today={today} />
       <GiftBlock gifts={user.gifts} today={today} />
       <GatheringsBlock />
       <div className="pad off-links">
-        <OffTabLink kind="gift" />
+        {!user.gifts.some((g) => { const x = giftInfo(g, today); return x.date && x.days <= 21; }) && <OffTabLink kind="gift" />}
         <OffTabLink kind="gathering" />
       </div>
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap, Sheet, Art, OffTabLink, IconButton, hasArt } from '../ui.jsx';
@@ -89,10 +89,17 @@ const dayIndex = (today) => Math.floor(today.getTime() / DAY);
 
 // ---------- Tab root ----------
 // v21: one scroll with a clear order. Tonight first, then the assistant and this week, then ideas to save.
+// v22.2 (owner, 2026-12-09): two clean views instead of one long scroll, as in the recipe apps people like.
+// Recipes: find and save. My week: tonight, the plan, the assistant. The view chosen last is kept for the session.
+let cookView = null;
+export const showCookWeek = () => { cookView = 'week'; window.dispatchEvent(new Event('cook-week')); };
 export default function Cook() {
   const { user, today } = useStore();
   const nav = useNav();
   const plan = activePlan(user, today);
+  const [view, setViewState] = useState(cookView || (plan ? 'week' : 'recipes'));
+  const setView = (v) => { cookView = v; setViewState(v); };
+  useEffect(() => { const f = () => setViewState('week'); window.addEventListener('cook-week', f); return () => window.removeEventListener('cook-week', f); }, []);
   const people = cookOf(user).prefs?.people || 4;
   const saved = Object.keys(savedOf(user)).map(byId).filter(Boolean);
   const prefs = { ...DEFAULT_PREFS, ...cookOf(user).prefs, maxTime: 999 };
@@ -106,57 +113,52 @@ export default function Cook() {
     <div className="cook">
       <header className="care-head pad row-between">
         <h1 className="display-l">Cook</h1>
-        {/* v21: saved dinners one tap away, always in the same place. */}
-        <button className="saved-btn" onClick={() => nav.push('recipes', { filter: 'saved' })} aria-label={`Saved dinners, ${saved.length}`}>
+        <button className="saved-btn" onClick={() => nav.push('recipes', { filter: 'saved' })} aria-label={`Saved recipes, ${saved.length}`}>
           <Icon name="bookmark" size={18} fill={saved.length ? 'currentColor' : 'none'} /><span>Saved</span>{saved.length > 0 && <span className="saved-n">{saved.length}</span>}
         </button>
       </header>
-      <div className="pad"><button className="search-fake" onClick={() => nav.push('recipes', { focus: true })}><Icon name="search" size={18} /><span>What would you like to cook?</span></button></div>
-      {tonight(user, today) && <section className="pad" aria-label="Tonight" style={{ margin: '18px 0' }}><div className="section-label"><span>Tonight</span></div><TonightCard r={tonight(user, today)} /></section>}
-      <div className="pad" style={{ marginTop: 16 }}><AssistantCard planned={!!plan} /></div>
-      {plan ? <WeekPlan plan={plan} people={people} /> : (
-        <section className="pad cook-start">
-          <Button block variant="ghost" onClick={() => nav.push('cook-setup')}>Plan by hand</Button>
+      <div className="pad"><div className="cook-tabs" role="tablist">
+        {[['recipes', 'Recipes'], ['week', 'My week']].map(([k, l]) => <button key={k} role="tab" aria-selected={view === k} className={view === k ? 'is-on' : ''} onClick={() => setView(k)}>{l}</button>)}
+      </div></div>
+
+      {view === 'week' ? (
+        <>
+          {tonight(user, today) && <section className="pad" aria-label="Tonight" style={{ margin: '18px 0' }}><div className="section-label"><span>Tonight</span></div><TonightCard r={tonight(user, today)} /></section>}
+          {plan ? <WeekPlan plan={plan} people={people} /> : (
+            <section className="pad cook-start">
+              <Button block onClick={() => nav.push('cook-setup')}>Plan my week</Button>
+            </section>
+          )}
+          <div className="pad" style={{ marginTop: 22 }}><AssistantCard planned={!!plan} /></div>
+        </>
+      ) : (
+        <section className="pad discover" aria-label="Recipes">
+          <button className="search-fake" onClick={() => nav.push('recipes', { focus: true })}><Icon name="search" size={18} /><span>What would you like to cook?</span></button>
+          <div className="quick-row" role="list" style={{ marginTop: 14 }}>
+            {POPULAR.map(([k, l, art, sel]) => <button key={k} role="listitem" className="chip chip-ico" onClick={() => nav.push('recipes', { sel })}>{hasArt(art) && <Art name={art} size={22} />}{l}</button>)}
+          </div>
+          <div className="section-label" style={{ marginTop: 18 }}><span>Explore recipes by</span></div>
+          <div className="explore-tiles">
+            {DIMS.filter((d) => d.id !== 'time').map((d, i) => (
+              <button key={d.id} className={'xt is-' + i} onClick={() => nav.push('recipes', { open: d.id })}>
+                {hasArt(d.art) ? <Art name={d.art} size={34} /> : <span className="xt-dot" aria-hidden="true" />}<span>{d.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="dotd">
+            <div className="dotd-k">Dinner of the day</div>
+            <button className="dotd-open" onClick={() => nav.push('recipe', { id: ofDay.id, people })}>
+              <span className="dotd-t">{ofDay.name}</span>
+              <span className="dotd-s">{timeText(ofDay)} · {ofDay.blurb}</span>
+              {ofDay.photo ? <img className="dotd-img dotd-photo" src={ofDay.photo} alt="" /> : <PhotoSlot shot={`${ofDay.name}, plated at home.`} ratio="16 / 10" className="dotd-img" />}
+            </button>
+            <SaveButton id={ofDay.id} label className="dotd-save" />
+          </div>
+          <div className="section-head" style={{ padding: 0, marginTop: 24 }}><h2 className="h2">Ideas for you</h2><button className="link" onClick={() => nav.push('recipes')}>See all</button></div>
+          <div className="rc-grid">{pick.map((r) => <RecipeCard key={r.id} r={r} people={people} />)}</div>
+          <button className="cook-browse is-next" style={{ marginTop: 22 }} onClick={() => nav.push('family')}><span className="cb-l"><Art name="family-recipes" size={32} />Family recipes{familyList().length ? ` · ${familyList().length}` : ''}</span><Icon name="chevron" size={16} /></button>
         </section>
       )}
-
-      <section className="pad discover" aria-label="Ideas">
-        <div className="section-label" style={{ marginTop: 6 }}><span>Popular</span></div>
-        <div className="quick-row" role="list">
-          {POPULAR.map(([k, l, art, sel]) => <button key={k} role="listitem" className="chip chip-ico" onClick={() => nav.push('recipes', { sel })}>{hasArt(art) && <Art name={art} size={22} />}{l}</button>)}
-        </div>
-        {/* v22: the big ways in, as in the recipe apps people like. Each opens its list of options. */}
-        <div className="section-label" style={{ marginTop: 18 }}><span>Explore recipes by</span></div>
-        <div className="explore-tiles">
-          {DIMS.filter((d) => d.id !== 'time').map((d, i) => (
-            <button key={d.id} className={'xt is-' + i} onClick={() => nav.push('recipes', { open: d.id })}>
-              {hasArt(d.art) ? <Art name={d.art} size={34} /> : <span className="xt-dot" aria-hidden="true" />}<span>{d.label}</span>
-            </button>
-          ))}
-        </div>
-        <div className="dotd">
-          <div className="dotd-k">Dinner of the day</div>
-          <button className="dotd-open" onClick={() => nav.push('recipe', { id: ofDay.id, people })}>
-            <span className="dotd-t">{ofDay.name}</span>
-            <span className="dotd-s">{timeText(ofDay)} · {ofDay.blurb}</span>
-            {ofDay.photo ? <img className="dotd-img dotd-photo" src={ofDay.photo} alt="" /> : <PhotoSlot shot={`${ofDay.name}, plated at home.`} ratio="16 / 10" className="dotd-img" />}
-          </button>
-          <SaveButton id={ofDay.id} label className="dotd-save" />
-        </div>
-        {saved.length > 0 && (
-          <>
-            <div className="section-head" style={{ padding: 0, marginTop: 24 }}><h2 className="h2">Saved</h2><button className="link" onClick={() => nav.push('recipes', { filter: 'saved' })}>See all</button></div>
-            <div className="rc-row">{saved.slice(0, 8).map((r) => <RecipeCard key={r.id} r={r} people={people} />)}</div>
-          </>
-        )}
-        <div className="section-head" style={{ padding: 0, marginTop: 24 }}><h2 className="h2">Ideas for you</h2><button className="link" onClick={() => nav.push('recipes')}>See all</button></div>
-        <div className="rc-grid">{pick.map((r) => <RecipeCard key={r.id} r={r} people={people} />)}</div>
-      </section>
-
-      <div className="pad" style={{ marginTop: 18 }}>
-        <button className="cook-browse is-next" onClick={() => nav.push('family')}><span className="cb-l"><Art name="family-recipes" size={32} />Family recipes{familyList().length ? ` · ${familyList().length}` : ''}</span><Icon name="chevron" size={16} /></button>
-        <OffTabLink kind="gathering" style={{ marginTop: 14 }} sub="Plan the dinner, share who brings what" />
-      </div>
     </div>
   );
 }
@@ -499,6 +501,7 @@ export function CookSetup() {
       u.cook.have = {}; u.cook.removed = {};
     });
     const n = ids.filter(Boolean).length, open = dates.length - n;
+    showCookWeek();
     toast(open ? `${n} ${n === 1 ? 'dinner' : 'dinners'} planned. ${open} ${open === 1 ? 'night is' : 'nights are'} open.` : `${n} ${n === 1 ? 'dinner' : 'dinners'} planned.`);
     nav.pop();
   };

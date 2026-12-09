@@ -9,7 +9,7 @@ import Auth from './screens/Auth.jsx';
 import Welcome from './screens/Welcome.jsx';
 import Home from './screens/Home.jsx';
 import Care, { WaterTest, OilGuide } from './screens/Care.jsx';
-import Cook, { CookSetup, Recipe, Recipes, Shopping, Prep } from './screens/Cook.jsx';
+import Cook, { showCookWeek, CookSetup, Recipe, Recipes, Shopping, Prep } from './screens/Cook.jsx';
 import Gatherings, { GatheringNew, GatheringHost } from './screens/Gatherings.jsx';
 import Guest from './screens/Guest.jsx';
 import Gifts from './screens/Gifts.jsx';
@@ -228,7 +228,7 @@ function SidePanels({ children, setShared }) {
     ensureSession();
     nav.resetAll();
     setTimeout(async () => {
-      if (k === 'cook') nav.switchTab('cook');
+      if (k === 'cook') { showCookWeek(); nav.switchTab('cook'); }
       if (k === 'care') nav.switchTab('care');
       if (k === 'oil') nav.switchTab('care', { name: 'oil-guide', params: {} });
       if (k === 'review') nav.switchTab('home', { name: 'review', params: {} });

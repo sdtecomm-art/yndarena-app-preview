@@ -493,16 +493,25 @@ function CarePlan({ params, root }) {
             <WaterTestFeature care={care} today={today} />
           </div>
           <CareGuides />
-          <div className="section-label pad" style={{ marginTop: 26 }}><span>Reminders</span></div>
+          {/* v22.2: reminders and history one tap deeper, so the tab shows only what to do next. */}
+          <div className="pad" style={{ marginTop: 22 }}>
+            <button className="reminder-card tap home-row" onClick={() => nav.push('care', { t: Date.now() })}>
+              <div className="round-ico is-3d"><Art name="care-calendar" size={34} /></div>
+              <div>
+                <div style={{ fontSize: 16, lineHeight: 1.3 }}>Reminders and history</div>
+                <div className="small">{CARE_USAGE[usageOf(care)].label} use · {CARE_USAGE[usageOf(care)].hint}</div>
+              </div>
+              <Icon name="chevron" size={18} />
+            </button>
+          </div>
         </>
-      ) : <TopBar title="Care plan" />}
+      ) : <TopBar title="Reminders and history" />}
 
-      <div className="pad">
+      {!root && <div className="pad">
         <ReminderPlan care={care} today={today} />
-        {root && <OffTabLink kind="gift" style={{ marginTop: 14 }} />}
-      </div>
+      </div>}
 
-      <section className="care-sec" id="care-history">
+      {!root && <section className="care-sec" id="care-history">
         <details className="history" open={params.focus === 'history' || undefined}>
           <summary>
             <span className="label">History</span>
@@ -527,7 +536,7 @@ function CarePlan({ params, root }) {
           )}
           {care.status === 'none' && <Button block variant="text" onClick={() => updateUser((u) => { u.care.status = 'notyet'; })}>My boards haven’t arrived yet</Button>}
         </details>
-      </section>
+      </section>}
 
     </div>
   );

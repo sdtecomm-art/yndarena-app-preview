@@ -1355,3 +1355,9 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .cook-more { box-sizing: border-box; max-width: 100%; flex-basis: 100%; display: flex; align-items: center; gap: 8px; padding: 0 0 10px 56px; margin-top: -4px; }
 .cook-more-open { display: block; flex: 1; min-width: 0; text-align: left; font-family: var(--sans); font-size: 13px; color: var(--c-brown); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cook-more-k { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 8px; background: var(--c-lilac); color: var(--c-violet-ink); font-size: 11px; font-weight: 600; }
+/* v22.2: Cook in two views */
+.cook-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--c-lilac-soft); border: 1px solid var(--c-line); margin-top: 4px; }
+.cook-tabs button { height: 36px; border-radius: 9px; font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--c-taupe); }
+.cook-tabs button.is-on { background: var(--c-cream); color: var(--c-black); box-shadow: 0 1px 4px rgba(31,27,38,.1); }
+.cook .discover { margin-top: 16px; }
+.reminder-card.home-row.is-hot .round-ico { background: rgba(172,162,189,.25); border-color: rgba(172,162,189,.6); }
