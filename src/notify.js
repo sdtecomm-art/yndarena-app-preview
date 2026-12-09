@@ -23,7 +23,7 @@ export const CATALOG = [
   { id: 'tonight', cat: 'cook', when: 'Each planned night, 16:30', title: 'Tonight: {recipe}', body: '{mins}{boards}', route: 'recipe' },
   { id: 'prep', cat: 'cook', when: 'The evening before a dinner with prep-ahead steps, 19:30', title: 'Five minutes for tomorrow', body: '{task}', route: 'prep' },
   { id: 'cooked', cat: 'rhythm', when: 'The morning after a planned dinner not marked as cooked, 9:30 (at most twice a week)', title: 'Did you make the {recipe}?', body: 'Mark it as cooked to keep your week.', route: 'recipe' },
-  { id: 'keep-week', cat: 'rhythm', when: 'Friday 17:00, if the week is 1 or 2 dinners short and you have a run of weeks', title: 'One dinner keeps your rhythm', body: '{weeks} weeks in a row. {left} more dinner this week counts it.', route: 'cook' },
+  { id: 'keep-week', cat: 'rhythm', when: 'Friday 17:00, if nothing is cooked yet this week and you have a run of weeks', title: 'One meal keeps your rhythm', body: '{weeks} weeks in a row. One meal at home before Sunday counts this week.', route: 'cook' },
   { id: 'milestone', cat: 'rhythm', when: 'Right after a week completes 2, 4, 8, 12, 26 or 52 weeks in a row', title: '{weeks} weeks of cooking at home', body: 'A good rhythm. See this week’s dinners.', route: 'cook' },
   { id: 'water-test', cat: 'care', when: 'On the due date, 10:00 (20 days, a month or 45 days after the last test)', title: 'Time for a water test', body: 'A few drops, about 5 seconds. It tells you if the wood needs oil.', route: 'water-test' },
   { id: 'oil-pending', cat: 'care', when: '3 days after a test that soaked in, 18:00, if not oiled yet', title: 'Your boards are asking for oil', body: 'Both faces and all edges, with a clean cloth.', route: 'oil-guide' },
@@ -43,7 +43,7 @@ export const EXTRAS = [
   ['shop', 'Shopping list ready', 'The day after you plan'],
   ['prep', 'Prep ahead', 'The evening before, when a dinner has something to cut early'],
   ['cooked', 'Did you make it?', 'The morning after, at most twice a week'],
-  ['keep-week', 'Keep your rhythm', 'Friday, when one more dinner would count the week'],
+  ['keep-week', 'Keep your rhythm', 'Friday, when one meal would count the week'],
 ];
 // Budget: one a day and four a week; gathering notes don't count (another person depends on them).
 export const BUDGET = { perDay: 1, perWeek: 4 };
@@ -100,7 +100,7 @@ export function plan(user, today, email, now = Date.now()) {
   // Rhythm
   const rh = rhythm(user, today);
   const fri = days.find((d) => d.getUTCDay() === 5);
-  if (fri && rh.streak >= 1 && rh.count < RHYTHM_GOAL && rh.count >= 1) add('keep-week', at(fri, 17), { weeks: rh.streak, left: RHYTHM_GOAL - rh.count });
+  if (fri && rh.streak >= 1 && rh.count < RHYTHM_GOAL) add('keep-week', at(fri, 17), { weeks: rh.streak, left: RHYTHM_GOAL - rh.count });
 
   // Care
   const care = user.care;

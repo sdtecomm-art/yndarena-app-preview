@@ -6,13 +6,13 @@ import { startInstant } from './gatherings/model.js';
 
 // tier: 'small' a soft chime, 'big' a fuller one with the rosemary laurel, 'grand' the year.
 export const ACHIEVEMENTS = {
-  week: { group: 'Weekly rhythm', title: 'This week counts', sub: 'Three dinners cooked at home this week.', icon: 'cook', tier: 'small' },
-  'weeks-2': { group: 'Weekly rhythm', title: 'Two weeks in a row', sub: 'Three dinners a week, two weeks running.', badge: '2', tier: 'small' },
-  'weeks-4': { group: 'Weekly rhythm', title: 'Four weeks of cooking at home', sub: 'A month of dinners around your table.', badge: '4', tier: 'big' },
+  week: { group: 'Weekly rhythm', title: 'This week counts', sub: 'A meal cooked at home this week.', icon: 'cook', tier: 'small' },
+  'weeks-2': { group: 'Weekly rhythm', title: 'Two weeks in a row', sub: 'Cooking at home, two weeks running.', badge: '2', tier: 'small' },
+  'weeks-4': { group: 'Weekly rhythm', title: 'Four weeks of cooking at home', sub: 'A month of meals around your table.', badge: '4', tier: 'big' },
   'weeks-8': { group: 'Weekly rhythm', title: 'Eight weeks in a row', sub: 'Cooking at home is part of your week now.', badge: '8', tier: 'big' },
-  'weeks-12': { group: 'Weekly rhythm', title: 'Twelve weeks in a row', sub: 'A whole season of dinners at home.', badge: '12', tier: 'big' },
+  'weeks-12': { group: 'Weekly rhythm', title: 'Twelve weeks in a row', sub: 'A whole season of cooking at home.', badge: '12', tier: 'big' },
   'weeks-26': { group: 'Weekly rhythm', title: 'Half a year at your table', sub: 'Twenty-six weeks in a row.', badge: '26', tier: 'big' },
-  'weeks-52': { group: 'Weekly rhythm', title: 'A year of dinners at home', sub: 'Fifty-two weeks in a row.', badge: '52', tier: 'grand' },
+  'weeks-52': { group: 'Weekly rhythm', title: 'A year of cooking at home', sub: 'Fifty-two weeks in a row.', badge: '52', tier: 'grand' },
   'family-first': { group: 'Family recipes', title: 'Your first family recipe', sub: 'Saved as it was written. Now it can join your week.', icon: 'note', tier: 'small' },
   'water-first': { group: 'Board care', title: 'Your first water test', sub: 'Now you know what your boards need.', icon: 'drop', tier: 'small' },
   oiled: { group: 'Board care', title: 'Your boards are oiled', sub: 'Both faces and all edges. They’ll thank you.', icon: 'hand', tier: 'small' },

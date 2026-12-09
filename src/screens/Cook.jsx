@@ -442,7 +442,7 @@ export function RhythmCard() {
   const { user, today } = useStore();
   const r = rhythm(user, today);
   return (
-    <div className="rhythm" aria-label={`${r.count} of ${r.goal} dinners cooked this week`}>
+    <div className="rhythm" aria-label={`${r.count} cooked this week`}>
       {/* v21: 3D plates (empty = still to cook, served = cooked) once the art is in src/assets/3d; dots until then. */}
       {hasArt('plate-served') && hasArt('plate-empty') ? (
         <div className="rhythm-plates" aria-hidden="true">
@@ -454,8 +454,8 @@ export function RhythmCard() {
         </div>
       )}
       <div className="grow">
-        <div className="rhythm-t">{r.met ? 'This week counts' : `${r.count} of ${r.goal} dinners this week`}</div>
-        <div className="rhythm-s">{r.streak >= 1 ? `${r.streak} ${r.streak === 1 ? 'week' : 'weeks'} in a row` : 'Cook 3 dinners to start your rhythm'}</div>
+        <div className="rhythm-t">{r.met ? `This week counts · ${r.count} cooked` : 'One meal at home counts the week'}</div>
+        <div className="rhythm-s">{r.streak >= 1 ? `${r.streak} ${r.streak === 1 ? 'week' : 'weeks'} in a row` : 'Cook one meal to start your rhythm'}</div>
       </div>
     </div>
   );
@@ -575,8 +575,7 @@ export function CookedButton({ r }) {
     if (done) { toast('Unmarked.'); return; }
     const count = before.count + 1, goal = before.goal;
     if (count === goal) return; // the week and its milestones get a celebration, not a toast
-    if (count < goal) toast(`${count} of ${goal} dinners this week.`);
-    else toast(`${count} dinners this week.`);
+    toast(`${count} cooked this week.`);
   };
   return done
     ? <Button block variant="ghost" icon="check" onClick={toggle}>Cooked today</Button>

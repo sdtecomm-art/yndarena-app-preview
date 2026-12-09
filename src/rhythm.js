@@ -1,11 +1,12 @@
 // Weekly rhythm (v14, 2026-12-06): what brings people back every week.
-// A week counts when at least RHYTHM_GOAL dinners were cooked in it (the person taps “Cooked it”; the app can't
+// v22 (2026-12-09, owner): one meal a week keeps the rhythm, any meal type: realistic for every household.
+// A week counts when at least RHYTHM_GOAL meals were cooked in it (the person taps “Cooked it”; the app can't
 // check, so it is their word). Weeks run Monday to Sunday. The streak is the run of counted weeks ending this
 // week (if it already counts) or last week (this week is still open). Nothing here is daily: a premium kitchen
 // brand shouldn't nag every night.
 import { iso, fromIso, DAY } from './lib.js';
 
-export const RHYTHM_GOAL = 3;
+export const RHYTHM_GOAL = 1;
 export const MILESTONES = [2, 4, 8, 12, 26, 52];
 
 export const weekStart = (d) => { const day = d.getUTCDay(); return new Date(d.getTime() - ((day + 6) % 7) * DAY); };
@@ -31,6 +32,6 @@ export function rhythm(user, today) {
 // Words for the rhythm, in the brand's voice: plain, no fireworks.
 export function rhythmLine(r) {
   if (!r.total) return null;
-  const week = r.met ? `${r.count} dinners this week` : `${r.count} of ${r.goal} dinners this week`;
+  const week = r.count ? `${r.count} cooked this week` : 'Nothing cooked yet this week';
   return r.streak >= 2 ? `${week} · ${r.streak} weeks in a row` : week;
 }
