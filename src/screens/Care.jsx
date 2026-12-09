@@ -289,7 +289,7 @@ function ResultCompare() {
 // Step wording is a draft pending Yndarena's approval: see the review panel. Everyday care was removed (owner,
 // 2026-11-08): the care video covers it.
 export const OIL_FACTS = [
-  ['What you need', 'The mineral oil and the oil applicator that came with your set, and a clean, dry board.'],
+  ['What you need', 'The mineral oil that came with your set, a clean lint-free cloth, and a clean, dry board.'],
   ['When', 'Only when the water test soaks in. Your boards arrive already oiled.'],
   ['Where', 'Every surface: both faces and all four edges.'],
 ];
@@ -297,17 +297,17 @@ export const OIL_FACTS = [
 export const OIL_STEPS = [
   { title: 'Start clean and dry', text: 'Wash, wipe and let it dry completely.', art: 'dry' },
   { title: 'Oil on the surface', text: 'Enough to cover one face once spread.', art: 'pour' },
-  { title: 'Spread it with the oil applicator', text: 'Along the grain. Then the other face and the edges.', art: 'spread' },
+  { title: 'Spread it with a cloth', text: 'Along the grain. Then the other face and the edges.', art: 'spread' },
   { title: 'Let the wood drink it in', text: 'Stand it on its edge while the oil soaks in.', art: 'rest' },
-  { title: 'Wipe off what is left', text: 'With a dry side of the oil applicator.', art: 'wipe' },
+  { title: 'Wipe off what is left', text: 'With a clean, dry part of the cloth.', art: 'wipe' },
 ];
 
 const STEP_SHOT = {
   dry: 'A clean board drying on its edge against the wall.',
   pour: 'Mineral oil pouring onto the face of the board.',
-  spread: 'A hand spreading the oil with the oil applicator, along the grain.',
+  spread: 'A hand spreading the oil with a cloth, along the grain.',
   rest: 'The oiled board standing on its edge while the oil soaks in.',
-  wipe: 'The oil applicator wiping off the excess oil.',
+  wipe: 'A dry cloth wiping off the excess oil.',
 };
 function StepArt({ kind }) {
   return <PhotoSlot shot={STEP_SHOT[kind]} ratio="3 / 2" className="step-photo" />;
@@ -318,7 +318,7 @@ function StepArt({ kind }) {
 function OilSheet({ open, onClose }) {
   return (
     <Sheet open={open} onClose={onClose} title="I need board oil">
-      <p className="body" style={{ marginTop: 0 }}>Your set came with mineral oil and an oil applicator. When the oil runs out, any food-safe mineral oil made for cutting boards will do.</p>
+      <p className="body" style={{ marginTop: 0 }}>Your set came with mineral oil. When the oil runs out, any food-safe mineral oil made for cutting boards will do.</p>
       <div className="kit-card">
         <div className="label">Yndarena board oil</div>
         <p className="small" style={{ margin: '6px 0 12px' }}>On its way. It will be available in the Yndarena store.</p>
@@ -497,7 +497,7 @@ export function OilGuide() {
       <TopBar close title="How to oil" />
       <div className="pad oil-guide">
         <h1 className="display-m">Oil your boards.</h1>
-        <p className="lead" style={{ margin: '8px 0 0' }}>The oil and oil applicator from your set. Both faces and all edges.</p>
+        <p className="lead" style={{ margin: '8px 0 0' }}>The oil from your set and a clean cloth. Both faces and all edges.</p>
         <ol className="oil-steps">
           {OIL_STEPS.map((s, i) => (
             <li key={s.title}>
