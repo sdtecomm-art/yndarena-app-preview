@@ -202,7 +202,7 @@ export default function Assistant({ params = {} }) {
       u.cook = u.cook || {};
       u.cook.prefs = { ...(u.cook.prefs || {}), people: p.people };
       u.cook.plan = { seed: Date.now(), createdAt: iso(today), by: 'assistant', days: p.days.map(({ date, id }) => ({ date, id })) };
-      u.cook.have = {};
+      u.cook.have = {}; u.cook.removed = {};
       const a = aiOf(u, today); a.messages = a.messages.map((m, i) => (i === idx ? { ...m, used: true } : m)); u.ai = a;
     });
     toast(`${p.days.length} ${p.days.length === 1 ? 'dinner' : 'dinners'} planned.`);

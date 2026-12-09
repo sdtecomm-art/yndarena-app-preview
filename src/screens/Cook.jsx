@@ -293,7 +293,7 @@ function WeekPlan({ plan, people }) {
           toast('Week saved. Repeat it from Plan by hand.');
         }}>Save this week</Button>
         {/* Two taps, so a plan isn't lost by accident. The shopping list goes with it; your own items stay. */}
-        <ConfirmTap onConfirm={() => { updateUser((u) => { delete u.cook.plan; u.cook.have = {}; }); toast('Plan deleted.'); }}
+        <ConfirmTap onConfirm={() => { updateUser((u) => { delete u.cook.plan; u.cook.have = {}; u.cook.removed = {}; }); toast('Plan deleted.'); }}
           render={(armed, tap) => <Button block variant="text" onClick={tap}>{armed ? 'Tap again to delete' : 'Delete plan'}</Button>} />
       </div>
     </section>
@@ -312,7 +312,7 @@ export function setTonightDinner(u, id, today) {
     if (d) d.id = id; else { p.days.push({ date: day, id }); p.days.sort((a, b) => (a.date < b.date ? -1 : 1)); }
   } else {
     u.cook.plan = { seed: Date.now(), createdAt: day, days: [{ date: day, id }] };
-    u.cook.have = {};
+    u.cook.have = {}; u.cook.removed = {};
   }
 }
 export function TonightCard({ r }) {
@@ -443,7 +443,7 @@ export function CookSetup() {
       u.cook = u.cook || {};
       u.cook.prefs = prefs;
       u.cook.plan = { seed, createdAt: iso(today), days: dates.map((date, i) => ({ date, id: ids[i] })) };
-      u.cook.have = {};
+      u.cook.have = {}; u.cook.removed = {};
     });
     const n = ids.filter(Boolean).length, open = dates.length - n;
     toast(open ? `${n} ${n === 1 ? 'dinner' : 'dinners'} planned. ${open} ${open === 1 ? 'night is' : 'nights are'} open.` : `${n} ${n === 1 ? 'dinner' : 'dinners'} planned.`);
@@ -621,7 +621,7 @@ function AddToWeek({ r }) {
     updateUser((u) => {
       u.cook = u.cook || {};
       const p = activePlan(u, today);
-      if (!p) { u.cook.plan = { seed: Date.now(), createdAt: iso(today), days: [{ date: k, id: r.id }] }; u.cook.have = {}; return; }
+      if (!p) { u.cook.plan = { seed: Date.now(), createdAt: iso(today), days: [{ date: k, id: r.id }] }; u.cook.have = {}; u.cook.removed = {}; return; }
       const d = p.days.find((x) => x.date === k);
       if (d) d.id = r.id; else { p.days.push({ date: k, id: r.id }); p.days.sort((a, b) => (a.date < b.date ? -1 : 1)); }
     });
@@ -719,6 +719,10 @@ export function Shopping({ root }) {
     </>
   );
   const toggle = (k) => updateUser((u) => { u.cook.have = u.cook.have || {}; u.cook.have[k] = !u.cook.have[k]; });
+  // v21: take an item off this week's list (already have plenty, or skipping it). It can be put back.
+  const removed = cookOf(user).removed || {};
+  const remove = (k) => { updateUser((u) => { u.cook.removed = { ...(u.cook.removed || {}), [k]: true }; }); toast('Removed from the list.'); };
+  const restoreAll = () => updateUser((u) => { u.cook.removed = {}; });
   // Several at once: one per line or separated by commas, as when pasting a list.
   const addExtra = () => {
     const ts = text.split(/\n|,/).map((t) => t.trim()).filter(Boolean).slice(0, 30);
@@ -728,8 +732,10 @@ export function Shopping({ root }) {
     if (ts.length > 1) toast(`${ts.length} items added.`);
   };
   const removeExtra = (id) => updateUser((u) => { u.cook.extra = (u.cook.extra || []).filter((x) => x.id !== id); });
-  const buy = items.filter((i) => !i.staple);
-  const staples = items.filter((i) => i.staple);
+  const shown = items.filter((i) => !removed[i.key]);
+  const nRemoved = items.length - shown.length;
+  const buy = shown.filter((i) => !i.staple);
+  const staples = shown.filter((i) => i.staple);
   const left = buy.filter((i) => !have[i.key]);
   const share = async () => {
     const lines = AISLES.flatMap(([a, label]) => { const xs = left.filter((i) => i.aisle === a); return xs.length ? [label.toUpperCase(), ...xs.map((i) => '- ' + itemLine(i)), ''] : []; });
@@ -759,7 +765,7 @@ export function Shopping({ root }) {
           return (
             <section key={name} className="shop-sec">
               <h2 className="label">{name}</h2>
-              {xs.map((i) => <ShopRow key={i.key} i={i} done={!!have[i.key]} onToggle={() => toggle(i.key)} />)}
+              {xs.map((i) => <ShopRow key={i.key} i={i} done={!!have[i.key]} onToggle={() => toggle(i.key)} onRemove={() => remove(i.key)} />)}
             </section>
           );
         }) : AISLES.map(([a, label]) => {
@@ -768,14 +774,15 @@ export function Shopping({ root }) {
           return (
             <section key={a} className="shop-sec">
               <h2 className="label">{label}</h2>
-              {xs.map((i) => <ShopRow key={i.key} i={i} done={!!have[i.key]} onToggle={() => toggle(i.key)} />)}
+              {xs.map((i) => <ShopRow key={i.key} i={i} done={!!have[i.key]} onToggle={() => toggle(i.key)} onRemove={() => remove(i.key)} />)}
             </section>
           );
         })}
         <section className="shop-sec">
           <h2 className="label">Check you have</h2>
-          {staples.map((i) => <ShopRow key={i.key} i={i} done={!!have[i.key]} onToggle={() => toggle(i.key)} />)}
+          {staples.map((i) => <ShopRow key={i.key} i={i} done={!!have[i.key]} onToggle={() => toggle(i.key)} onRemove={() => remove(i.key)} />)}
         </section>
+        {nRemoved > 0 && <p className="small muted shop-removed">{nRemoved} removed from this list. <button className="link" onClick={restoreAll}>Put them back</button></p>}
         <section className="shop-sec">
           <h2 className="label">Your own items</h2>
           {extra.map((x) => (
@@ -790,13 +797,16 @@ export function Shopping({ root }) {
     </>
   );
 }
-function ShopRow({ i, done, onToggle }) {
+function ShopRow({ i, done, onToggle, onRemove }) {
   return (
-    <label className={'shop-row check' + (done ? ' is-done' : '')}>
-      <input type="checkbox" checked={done} onChange={onToggle} />
-      <span className="box">{done && <Icon name="check" size={14} stroke={2} />}</span>
-      <span className="grow"><span className="shop-t">{itemLine(i)}</span>{i.for.length > 1 && <span className="shop-s">For {i.for.length} dinners</span>}</span>
-    </label>
+    <div className="shop-line">
+      <label className={'shop-row check grow' + (done ? ' is-done' : '')}>
+        <input type="checkbox" checked={done} onChange={onToggle} />
+        <span className="box">{done && <Icon name="check" size={14} stroke={2} />}</span>
+        <span className="grow"><span className="shop-t">{itemLine(i)}</span>{i.for.length > 1 && <span className="shop-s">For {i.for.length} dinners</span>}</span>
+      </label>
+      {onRemove && <button className="shop-x" onClick={onRemove} aria-label={`Remove ${i.name || itemLine(i)} from the list`}><Icon name="close" size={16} /></button>}
+    </div>
   );
 }
 
