@@ -467,7 +467,7 @@ function CareGuides() {
 
 function CarePlan({ params, root }) {
   const nav = useNav();
-  const { user, updateUser, today, homeNo } = useStore();
+  const { user, updateUser, today } = useStore();
   const care = user.care;
 
   useEffect(() => {
@@ -485,7 +485,6 @@ function CarePlan({ params, root }) {
       {root ? (
         <>
           <header className="care-head pad">
-            <div className="eyebrow">Your Yndarena Care Plan · Home No. {homeNo}</div>
             <h1 className="display-l">Care</h1>
           </header>
           <ProductPicker />
