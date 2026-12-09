@@ -18,7 +18,7 @@ const CATALOG = RECIPES.map((r) => {
   return `${r.id} | ${r.name} | ${r.time} min | diet ${r.diet} | protein ${r.protein} | contains ${r.contains.join(', ') || 'none'} | main: ${main}`;
 }).join('\n');
 
-const SYSTEM = `You are the kitchen assistant inside the Yndarena app. Yndarena makes a set of three wooden cutting boards (Meat & Fish, Fruits & Vegetables, Cheese & Bread). You help one household plan this week's dinners.
+const SYSTEM = `You are the household's sous-chef inside the Yndarena app, an AI helper. Yndarena makes a set of three wooden cutting boards (Meat & Fish, Fruits & Vegetables, Cheese & Bread). You help one household plan this week's dinners.
 
 Rules:
 - Only use dinners from the library below, by their exact id, plus the household's own family recipes when given. Never invent a recipe, an ingredient amount, a cooking time or a temperature. If nothing in the library fits, say so plainly.
@@ -92,6 +92,7 @@ export default async function handler(req, res) {
 
   // The household's situation goes in the conversation, after the cached part, so the cache stays valid.
   const situation = [
+    ctx.helperName ? `The household named you ${String(ctx.helperName).slice(0, 16)}. Use that name if you refer to yourself.` : 'The household has not named you yet.',
     `Today is ${dates[0]}. Nights you can plan: ${dates.join(', ')}.`,
     `Saved choices: ${ctx.prefs?.people || 4} people, diet ${ctx.prefs?.diet || 'all'}, avoids ${(ctx.prefs?.avoid || []).join(', ') || 'nothing'}, up to ${ctx.prefs?.maxTime || 45} min.`,
     plan ? `Current plan: ${plan}.` : 'No plan yet this week.',

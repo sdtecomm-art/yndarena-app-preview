@@ -40,11 +40,11 @@ const STARTERS = [
   'Plan the weekend for 6 people',
 ];
 const ERRORS = {
-  not_configured: 'The assistant isn’t connected in this preview yet.',
-  busy: 'The assistant is busy. Try again in a minute.',
+  not_configured: 'Your sous-chef isn’t connected in this preview yet.',
+  busy: 'Your sous-chef is busy. Try again in a minute.',
   too_long: 'That message is long. Try a shorter one.',
   voice_not_configured: 'Voice isn’t connected in this preview yet. You can type instead.',
-  mic_denied: 'Allow the microphone to talk to the assistant.',
+  mic_denied: 'Allow the microphone to talk to your sous-chef.',
 };
 const VOICE_MAX = 30; // seconds per spoken message (owner, 2026-12-07)
 const canRecord = () => typeof window !== 'undefined' && !!window.MediaRecorder && !!navigator.mediaDevices?.getUserMedia;
@@ -65,6 +65,35 @@ export function aiAccess(account, user, today) {
   const daysLeft = daysBetween(today, until);
   const included = daysLeft >= 0;
   return { until, untilText: fmtDate(until, true), sub, included, daysLeft, active: !!sub || included, endingSoon: !sub && included && daysLeft <= 30 };
+}
+
+// v21 (2026-12-09, owner): each Home names its own kitchen helper before the first chat. The name is theirs;
+// in the app chrome and marketing it stays "your kitchen helper". It is still disclosed as an AI helper.
+// The generic name, used until the Home names it and wherever the brand speaks about it.
+export const HELPER = 'sous-chef';
+export const HELPER_SUGGESTIONS = ['Basil', 'Juniper', 'Olive', 'Sage', 'Hazel'];
+export const helperName = (user) => user?.helper?.name || null;
+const cleanName = (t) => t.replace(/[^\p{L}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+
+function NameHelper({ current, onDone }) {
+  const { updateUser } = useStore();
+  const [name, setName] = useState(current || '');
+  const n = cleanName(name);
+  const save = (v) => { const x = cleanName(v); if (!x) return; updateUser((u) => { u.helper = { ...(u.helper || {}), name: x, namedAt: new Date().toISOString() }; }); onDone(x); };
+  return (
+    <section className="ai-intro ai-name">
+      <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
+      <h1 className="ai-hello">{current ? 'A new name?' : 'First, name your sous-chef.'}</h1>
+      <p className="body">It plans your dinners, swaps a night when plans change and keeps your list in order. Call it whatever feels like home.</p>
+      <input className="input ai-name-input" value={name} maxLength={16} autoFocus placeholder="Type a name" aria-label="Your sous-chef's name"
+        onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save(name)} />
+      <div className="ai-starters">
+        {HELPER_SUGGESTIONS.map((x) => <Chip key={x} active={n === x} onClick={() => setName(x)}>{x}</Chip>)}
+      </div>
+      <Button block disabled={!n} onClick={() => save(name)} style={{ marginTop: 18 }}>{n ? `Call it ${n}` : 'Pick a name'}</Button>
+      <p className="small muted" style={{ marginTop: 10 }}>You can change it any time.</p>
+    </section>
+  );
 }
 
 const weekStart = (today) => iso(new Date(today.getTime() - today.getUTCDay() * DAY));
@@ -89,6 +118,8 @@ export default function Assistant({ params = {} }) {
   const [voice, setVoice] = useState(null); // null | 'recording' | 'transcribing'
   const [secs, setSecs] = useState(0);
   const rec = useRef(null);
+  const name = helperName(user);
+  const [naming, setNaming] = useState(!name);
   useEffect(() => () => { const r = rec.current; if (r) { clearInterval(r.timer); r.stream.getTracks().forEach((t) => t.stop()); } }, []);
 
   // Voice: record up to 30 s, transcribe, put the words in the box to check before sending.
@@ -130,11 +161,11 @@ export default function Assistant({ params = {} }) {
   // Opened from a card: a starter is sent at once, or the mic opens.
   const opened = useRef(false);
   useEffect(() => {
-    if (opened.current) return; opened.current = true;
+    if (opened.current || naming) return; opened.current = true;
     if (!access.active) return;
     if (params.ask) send(params.ask);
     else if (params.voice && canRecord()) startVoice();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [naming]); // eslint-disable-line react-hooks/exhaustive-deps
   const stopVoice = () => { const r = rec.current; if (r && r.mr.state === 'recording') r.mr.stop(); };
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [ai.messages.length, busy]);
 
@@ -147,6 +178,7 @@ export default function Assistant({ params = {} }) {
     const cook = user.cook || {};
     const context = {
       today: iso(today),
+      helperName: helperName(user),
       prefs: cook.prefs || null,
       plan: cook.plan?.days?.filter((d) => d.date >= iso(today)) || [],
       family: familyList().map((f) => ({ id: f.id, name: f.name, time: f.time, ing: f.lines, contains: f.contains, checked: f.checked })),
@@ -178,17 +210,19 @@ export default function Assistant({ params = {} }) {
 
   return (
     <div className="ai">
-      <TopBar title="Kitchen assistant" />
+      <TopBar title={name || 'Your sous-chef'} right={name && !naming && access.active ? <button className="link" onClick={() => setNaming(true)}>Rename</button> : null} />
       <div className="ai-feed pad">
         {!access.active && <Plans access={access} onBack={() => nav.pop()} />}
-        {access.active && access.endingSoon && (
-          <p className="ai-ending" role="note">Your included year of the assistant runs until {access.untilText}. After that, you can keep it for {PLANS.year.price} {PLANS.year.per}.</p>
+        {access.active && naming && <NameHelper current={name} onDone={(x) => { setNaming(false); toast(name ? `${x} it is.` : `Nice to meet you. I'm ${x}.`); }} />}
+        {access.active && !naming && access.endingSoon && (
+          <p className="ai-ending" role="note">Your included year of {name || 'your sous-chef'} runs until {access.untilText}. After that, you can keep it for {PLANS.year.price} {PLANS.year.per}.</p>
         )}
-        {access.active && ai.messages.length === 0 && (
+        {access.active && !naming && ai.messages.length === 0 && (
           <section className="ai-intro">
             <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
-            <h1 className="ai-hello">Tell me how your week looks.</h1>
+            <h1 className="ai-hello">Hi, I’m {name}. Tell me how your week looks.</h1>
             <p className="body">I plan with Yndarena’s dinners and your family recipes, and you choose what to keep. Your shopping list follows the plan.</p>
+            <p className="small muted">{name} is an AI sous-chef. Check allergens and labels yourself.</p>
             <div className="ai-starters">
               {STARTERS.map((s) => <Chip key={s} onClick={() => send(s)}>{s}</Chip>)}
             </div>
@@ -217,7 +251,7 @@ export default function Assistant({ params = {} }) {
         )}
         <div ref={end} />
       </div>
-      {access.active && <div className="ai-compose">
+      {access.active && !naming && <div className="ai-compose">
         {left > 0 ? (
           <form className="ai-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
             {voice ? (
@@ -227,14 +261,14 @@ export default function Assistant({ params = {} }) {
                   : <span>Writing down what you said</span>}
               </div>
             ) : (
-              <textarea rows={1} value={text} maxLength={600} placeholder={canRecord() ? 'Type or tap the mic' : 'Ask for a plan or a change'} aria-label="Message the kitchen assistant"
+              <textarea rows={1} value={text} maxLength={600} placeholder={canRecord() ? 'Type or tap the mic' : 'Ask for a plan or a change'} aria-label={`Message ${name || 'your sous-chef'}`}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }} />
             )}
             {voice === 'recording'
               ? <button type="button" className="ai-send is-stop" onClick={stopVoice} aria-label="Stop and write it down"><Icon name="stop" size={18} fill="currentColor" /></button>
               : !text.trim() && canRecord()
-                ? <button type="button" className="ai-send is-mic" onClick={startVoice} disabled={busy || voice === 'transcribing'} aria-label="Talk to the assistant"><Icon name="mic" size={21} /></button>
+                ? <button type="button" className="ai-send is-mic" onClick={startVoice} disabled={busy || voice === 'transcribing'} aria-label={`Talk to ${name || 'your sous-chef'}`}><Icon name="mic" size={21} /></button>
                 : <button type="submit" className="ai-send" disabled={!text.trim() || busy || !!voice} aria-label="Send"><Icon name="send" size={20} /></button>}
           </form>
         ) : (
@@ -257,9 +291,9 @@ function Plans({ access, onBack }) {
     toast('Preview: nothing was charged. In the app this opens the App Store or Google Play.');
   };
   return (
-    <section className="ai-plans" aria-label="Keep your kitchen assistant">
+    <section className="ai-plans" aria-label="Keep your sous-chef">
       <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
-      <h1 className="ai-hello">Keep your kitchen assistant.</h1>
+      <h1 className="ai-hello">Keep your sous-chef.</h1>
       <p className="body">Your included year ended on {access.untilText}. Everything else stays free: your care plan, dinners, family recipes, gifts and gatherings.</p>
       <div className="ai-plan-opts" role="radiogroup" aria-label="Plans">
         {Object.entries(PLANS).map(([k, p]) => (
@@ -307,28 +341,30 @@ export function AssistantCard({ planned = false }) {
   const left = Math.max(0, WEEKLY_MESSAGES - aiOf(user, today).used);
   const access = aiAccess(account, user, today);
   const open = (params = {}) => nav.switchTab('cook', { name: 'assistant', params: { ...params, t: Date.now() } });
+  const name = helperName(user);
+  const label = name ? `${name} · your sous-chef` : 'Your sous-chef';
   if (!access.active) return (
-    <section className="ai-card is-ended" aria-label="Kitchen assistant">
+    <section className="ai-card is-ended" aria-label={label}>
       <div className="ai-card-top">
         <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={28} /></span>
-        <span className="eyebrow">Kitchen assistant</span>
+        <span className="eyebrow">{label}</span>
       </div>
-      <h2 className="ai-card-title">Keep planning with the assistant.</h2>
+      <h2 className="ai-card-title">Keep planning with {name || 'your sous-chef'}.</h2>
       <p className="ai-card-sub">Your included year ended on {access.untilText}. Keep it for {PLANS.year.price} {PLANS.year.per}, or plan by hand for free.</p>
       <Button block onClick={() => open()}>See plans</Button>
     </section>
   );
   return (
-    <section className="ai-card" aria-label="Kitchen assistant">
+    <section className="ai-card" aria-label={label}>
       <div className="ai-card-top">
         <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={28} /></span>
-        <span className="eyebrow">Kitchen assistant</span>
+        <span className="eyebrow">{label}</span>
       </div>
       <h2 className="ai-card-title">{planned ? 'Want to change something?' : 'What’s for dinner this week?'}</h2>
-      <p className="ai-card-sub">{planned ? 'Swap a night, make it quicker, or plan next week. Just say it.' : 'Say it or type it. It plans from Yndarena’s dinners and your family recipes, and your shopping list follows.'}</p>
+      <p className="ai-card-sub">{planned ? 'Swap a night, make it quicker, or plan next week. Just say it.' : (name ? `Say it or type it. ${name} plans from Yndarena’s dinners and your family recipes, and your shopping list follows.` : 'Name your sous-chef, then say it or type it. It plans from Yndarena’s dinners and your family recipes.')}</p>
       <div className="ai-card-ask">
         <button className="ai-card-field" onClick={() => open()}>{planned ? 'Ask for a change' : 'Ask for a plan'}</button>
-        <button className="ai-card-mic" onClick={() => open({ voice: true })} aria-label="Talk to the kitchen assistant"><Icon name="mic" size={22} /></button>
+        <button className="ai-card-mic" onClick={() => open({ voice: true })} aria-label={`Talk to ${name || 'your sous-chef'}`}><Icon name="mic" size={22} /></button>
       </div>
       {!planned && left > 0 && (
         <div className="ai-card-chips">
