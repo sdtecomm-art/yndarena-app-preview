@@ -1,8 +1,10 @@
 // Minimal stack navigation: one stack per tab, full-screen routes hide the tab bar.
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-// Home, Cook, Gifts and Gatherings (v12). Care lives inside Home now: the care plan opens from it.
-export const TABS = ['home', 'cook', 'gifts', 'gatherings'];
+// v21 (2026-12-09, owner): Home, Cook, Groceries and Care. Care is what ties the app to the product, so it has its
+// own tab. Gifts and Gatherings are used a few times a year: they open from small links across the app, inside Home.
+export const TABS = ['home', 'cook', 'groceries', 'care'];
+const OFF_TAB = { gifts: 'home', gatherings: 'home' };
 export const FULL = new Set(['water-test', 'oil-guide', 'assistant']);
 
 const roots = () => Object.fromEntries(TABS.map((t) => [t, [{ name: t, key: t }]]));
@@ -41,7 +43,10 @@ export function NavProvider({ children }) {
       return { ...s, dir: 'pop', stacks: { ...s.stacks, [s.tab]: st.slice(0, i + 1) } };
     });
   }, []);
-  const switchTab = useCallback((tab, route) => {
+  const switchTab = useCallback((tab0, route0) => {
+    // A screen that is no longer a tab opens inside Home, with a back button.
+    const tab = OFF_TAB[tab0] || tab0;
+    const route = OFF_TAB[tab0] ? (route0 || { name: tab0 }) : route0;
     setNav((s) => {
       const stacks = { ...s.stacks };
       if (s.tab === tab && !route) stacks[tab] = stacks[tab].slice(0, 1);

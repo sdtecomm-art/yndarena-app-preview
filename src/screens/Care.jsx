@@ -1,7 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { useNav } from '../nav.jsx';
 import { useStore } from '../store.jsx';
-import { TopBar, Button, Kicker, Icon, Sheet, DemoNote, Sprig, Chip, Empty, useToast, PhotoSlot, Art } from '../ui.jsx';
+import { TopBar, Button, Kicker, Icon, Sheet, DemoNote, Sprig, Chip, Empty, useToast, PhotoSlot, Art, OffTabLink } from '../ui.jsx';
+import { PRODUCTS, productsOf, currentProduct } from '../data/products.js';
 import { MEDIA } from '../data/media.js';
 import { LINKS, validAmazonUrl, IS_PREVIEW } from '../data/links.js';
 import {
@@ -92,9 +93,10 @@ export function useCareActions() {
     if (go.startsWith('focus:')) {
       const focus = go.slice(6);
       if (nav.top?.name === 'care') document.getElementById('care-' + focus)?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
-      else nav.push('care', { focus, t: Date.now() });
+      else nav.switchTab('care', { name: 'care', params: { focus, t: Date.now() } });
       return;
     }
+    if (go === 'care') { nav.switchTab('care'); return; }
     nav.push(go);
   };
 }
@@ -421,6 +423,48 @@ function ReminderPlan({ care, today }) {
   );
 }
 
+// v21: which Yndarena product this care is for. One category today; the picker is ready for the next ones.
+function ProductPicker() {
+  const { user, updateUser } = useStore();
+  const toast = useToast();
+  const mine = productsOf(user);
+  const cur = currentProduct(user);
+  return (
+    <section className="pad prod-pick" aria-label="Your Yndarena products">
+      <div className="prod-chips" role="radiogroup" aria-label="Product">
+        {mine.map((k) => (
+          <button key={k} role="radio" aria-checked={cur === k} className={'prod-chip' + (cur === k ? ' is-on' : '')} onClick={() => updateUser((u) => { u.careProduct = k; })}>
+            <span className="prod-ico" aria-hidden="true"><Art name="board-oiling" size={26} /></span>
+            <span className="grow"><span className="prod-t">{PRODUCTS[k].name}</span><span className="prod-s">{PRODUCTS[k].set}</span></span>
+          </button>
+        ))}
+        <button className="prod-chip is-add" onClick={() => toast('More Yndarena products are on the way. Each one will have its own care here.')}>
+          <Icon name="plus" size={18} /><span>Add a product</span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// The guides for the chosen product. Cleaning is a short video on Yndarena's social accounts, opened outside the app.
+function CareGuides() {
+  const { user } = useStore();
+  const act = useCareActions();
+  const toast = useToast();
+  const p = PRODUCTS[currentProduct(user)];
+  const clean = () => (p.cleanVideo ? window.open(p.cleanVideo, '_blank', 'noopener') : toast('The cleaning video is coming soon.'));
+  return (
+    <div className="guide-rail is-grid" role="list" aria-label="Care guides" style={{ marginTop: 18 }}>
+      <button role="listitem" className="guide-tile" onClick={() => act('oil-guide')}>
+        <span className="ico is-3d"><Art name="board-oiling" size={40} /></span><span className="t">How to oil</span>
+      </button>
+      <button role="listitem" className="guide-tile" onClick={clean}>
+        <span className="ico"><Icon name="wash" size={26} /></span><span className="t">How to clean</span><span className="guide-src">Video</span>
+      </button>
+    </div>
+  );
+}
+
 function CarePlan({ params, root }) {
   const nav = useNav();
   const { user, updateUser, today, homeNo } = useStore();
@@ -439,14 +483,24 @@ function CarePlan({ params, root }) {
   return (
     <div className="care-screen">
       {root ? (
-        <header className="care-head pad">
-          <div className="eyebrow">Your Yndarena Care Plan · Home No. {homeNo}</div>
-          <h1 className="display-l">Care</h1>
-        </header>
+        <>
+          <header className="care-head pad">
+            <div className="eyebrow">Your Yndarena Care Plan · Home No. {homeNo}</div>
+            <h1 className="display-l">Care</h1>
+          </header>
+          <ProductPicker />
+          <div className="pad stack-12">
+            {careView(care, today).primary[1] !== 'water-test' && <NextStep care={care} today={today} compact />}
+            <WaterTestFeature care={care} today={today} />
+          </div>
+          <CareGuides />
+          <div className="section-label pad" style={{ marginTop: 26 }}><span>Reminders</span></div>
+        </>
       ) : <TopBar title="Care plan" />}
 
       <div className="pad">
         <ReminderPlan care={care} today={today} />
+        {root && <OffTabLink kind="gift" style={{ marginTop: 14 }} />}
       </div>
 
       <section className="care-sec" id="care-history">

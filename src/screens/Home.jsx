@@ -1,6 +1,6 @@
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { Icon, Kicker, Sprig, Button, Art } from '../ui.jsx';
+import { Icon, Kicker, Sprig, Button, Art, OffTabLink } from '../ui.jsx';
 import { NextStep, ProductStrip, useCareActions, WaterTestFeature, careView } from './Care.jsx';
 import { tonight, TonightCard } from './Cook.jsx';
 import { rhythm, rhythmLine } from '../rhythm.js';
@@ -35,28 +35,17 @@ function CareHero({ care, today }) {
       {/* v19.1 (owner, 2026-12-08): no slogan or product photo here. The app is for using the boards, not selling them. */}
       <div className="section-head">
         <h2 className="h2">Board care</h2>
+        <button className="link" onClick={() => act('care')}>Care</button>
       </div>
       <div className="pad stack-12">
         {/* Oil pending or boards not home yet come first; otherwise the water test leads. */}
         {careView(care, today).primary[1] !== 'water-test' && <NextStep care={care} today={today} compact />}
         <WaterTestFeature care={care} today={today} />
       </div>
-      <div className="guide-rail is-grid" role="list" aria-label="Care guides">
-        {GUIDES.map((g) => (
-          <button key={g.id} role="listitem" className="guide-tile" onClick={() => act(g.go)}>
-            <span className="ico is-3d"><Art name={g.art} size={40} /></span>
-            <span className="t">{g.title}</span>
-          </button>
-        ))}
-      </div>
     </section>
   );
 }
 
-const GUIDES = [
-  { id: 'oil', art: 'board-oiling', title: 'How to oil', sub: 'Step by step', go: 'oil-guide' },
-  { id: 'plan', art: 'care-calendar', title: 'Care plan', sub: 'Reminders, history', go: 'care' },
-];
 
 function CookBlock({ user, today }) {
   const nav = useNav();
@@ -89,6 +78,8 @@ function GiftBlock({ gifts, today }) {
   const nav = useNav();
   const list = gifts.map((g) => ({ g, ...giftInfo(g, today) })).filter((x) => x.date).sort((a, b) => a.days - b.days);
   const next = list[0];
+  // v21: a gift date takes a card on the Home only in its reminder window. Otherwise it's a small link.
+  if (!next || next.days > 21) return null;
   return (
     <section className="section pad" aria-label="Gift dates">
       <div className="section-head" style={{ padding: 0 }}>
@@ -128,6 +119,7 @@ function GatheringsBlock() {
   const { email } = useStore();
   const list = useShared(() => host.list(email));
   const next = list.filter((g) => g.status === 'active' && startInstant(g.startsAt, g.tz) > Date.now() - 6 * 3600e3).sort((a, b) => startInstant(a.startsAt, a.tz) - startInstant(b.startsAt, b.tz))[0];
+  if (!next) return null; // v21: no upcoming gathering, no section. A small link offers it instead.
   return (
     <section className="section pad" aria-label="Gatherings">
       <div className="section-head" style={{ padding: 0 }}>
@@ -171,6 +163,10 @@ export default function Home({ openProfile }) {
       )}
       <GiftBlock gifts={user.gifts} today={today} />
       <GatheringsBlock />
+      <div className="pad off-links">
+        <OffTabLink kind="gift" />
+        <OffTabLink kind="gathering" />
+      </div>
 
       <footer className="home-sign">
         <Sprig style={{ height: 40 }} />

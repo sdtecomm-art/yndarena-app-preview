@@ -1259,3 +1259,61 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .tonight-t { display: block; font-size: 16.5px; line-height: 1.3; margin-bottom: 2px; }
 .tonight-alt { display: flex; gap: 8px; }
 .tonight-alt .btn { min-width: 0; }
+
+/* v21 (2026-12-09): Care products, small Gifts and Gatherings links, saves, discover */
+.prod-pick { margin-top: 4px; }
+.prod-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.prod-chip { display: flex; align-items: center; gap: 10px; flex: none; min-height: 56px; padding: 8px 14px 8px 8px; border: 1px solid var(--c-line); border-radius: 16px; background: var(--c-cream); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.prod-chip.is-on { border-color: var(--c-violet); box-shadow: 0 0 0 1px var(--c-violet) inset; background: var(--c-lilac-soft); }
+.prod-chip.is-add { gap: 6px; padding: 8px 14px; color: var(--ink-2); border-style: dashed; font-size: 14px; }
+.prod-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--c-lilac); }
+.prod-t { display: block; font-size: 15px; }
+.prod-s { display: block; font-size: 12px; color: var(--ink-2); }
+.guide-src { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-top: 2px; }
+.off-link { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--c-line); border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.off-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--c-lilac-soft); color: var(--c-violet); flex: none; }
+.off-t { display: block; font-size: 14px; }
+.off-s { display: block; font-size: 12px; color: var(--ink-2); }
+.off-links { display: grid; gap: 8px; margin-top: 22px; }
+
+/* ---------- v21 (2026-12-09): saves, Discover, recipe dock, Groceries ---------- */
+.save-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--c-violet); font: 500 14px var(--sans); cursor: pointer; padding: 8px; min-height: 40px; border-radius: 12px; }
+.save-btn.is-on { color: var(--c-violet-dark); }
+.search-fake, .search-box { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid var(--c-line-strong); border-radius: 14px; background: var(--c-cream); color: var(--c-taupe); font: 15px var(--sans); text-align: left; cursor: pointer; }
+.search-box { cursor: text; }
+.search-box input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: 16px var(--sans); color: var(--c-black); }
+.quick-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 22px calc(-1 * var(--gut)) 0; padding: 0 var(--gut) 2px; }
+.quick-row::-webkit-scrollbar { display: none; }
+.quick-row .chip { flex: none; white-space: nowrap; }
+.discover { margin-top: 8px; }
+.dotd { position: relative; margin-top: 18px; }
+.dotd-k { font: 500 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--c-taupe); margin-bottom: 8px; }
+.dotd-open { display: grid; gap: 4px; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: inherit; cursor: pointer; }
+.dotd-t { font: 300 28px/1.05 var(--display); color: var(--c-black); padding-right: 92px; }
+.dotd-s { font-size: 14px; color: var(--ink-2); margin-bottom: 8px; }
+.dotd-img { border-radius: 16px; overflow: hidden; }
+.dotd-save { position: absolute; top: 18px; right: -8px; }
+.rc { position: relative; min-width: 0; }
+.rc-open { display: grid; gap: 4px; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: inherit; cursor: pointer; }
+.rc-img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 14px; overflow: hidden; }
+.rc-t { font: 500 14.5px/1.25 var(--sans); color: var(--c-black); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rc-s { font-size: 12.5px; color: var(--ink-2); }
+.rc-save { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,.92); width: 36px; height: 36px; min-height: 36px; padding: 0; justify-content: center; border-radius: 50%; box-shadow: 0 1px 4px rgba(31,27,38,.12); }
+.rc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; margin-top: 12px; }
+.rc-row { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 12px calc(-1 * var(--gut)) 0; padding: 0 var(--gut); }
+.rc-row::-webkit-scrollbar { display: none; }
+.byline { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.by-av { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c-lilac); color: var(--c-violet-ink); font: 600 13px var(--sans); flex: none; }
+.by-vid { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ing-list.is-rich li { display: flex; align-items: baseline; gap: 10px; }
+.ing-list.is-rich strong { font-weight: 600; color: var(--c-black); white-space: nowrap; }
+.ing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-lavender); flex: none; transform: translateY(-2px); }
+.ing-hl { color: var(--c-violet-ink); font-weight: 600; }
+.recipe.has-dock { padding-bottom: 96px; }
+.recipe-dock { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 10px var(--gut); background: rgba(255,255,255,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--c-line); }
+.recipe-dock > .grow { min-width: 0; }
+.seg-mini { display: inline-flex; border: 1px solid var(--c-line-strong); border-radius: 999px; padding: 2px; }
+.seg-mini button { border: 0; background: none; font: 500 12.5px var(--sans); color: var(--ink-2); padding: 6px 10px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.seg-mini button.is-on { background: var(--c-lilac); color: var(--c-violet-ink); }
+.empty-state { display: grid; gap: 14px; justify-items: center; text-align: center; padding-top: 32px; }
+.empty-state .btn { justify-self: stretch; }

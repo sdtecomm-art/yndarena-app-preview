@@ -26,8 +26,8 @@ import kitchenDesktop from './media/kitchen/yndarena-kitchen-desktop.webp';
 const TAB_META = {
   home: { label: 'Home', icon: 'home' },
   cook: { label: 'Cook', icon: 'cook' },
-  gatherings: { label: 'Gatherings', icon: 'people' },
-  gifts: { label: 'Gifts', icon: 'gift' },
+  groceries: { label: 'Groceries', icon: 'bag' },
+  care: { label: 'Care', icon: 'care' },
 };
 
 // Links the app can be opened with. #/g/… is a gathering's guest page (and #/g/…/m/… a guest's private manage
@@ -57,9 +57,10 @@ function ScreenFor({ route, onSignOut, openProfile, root }) {
   switch (route.name) {
     case 'home': return <Home openProfile={openProfile} />;
     case 'care': return <Care params={p} root={root} />;
+    case 'groceries': return <Shopping root={root} />;
     case 'cook': return <Cook />;
     case 'cook-setup': return <CookSetup />;
-    case 'recipes': return <Recipes />;
+    case 'recipes': return <Recipes params={p} />;
     case 'family': return <FamilyRecipes />;
     case 'family-edit': return <FamilyEdit params={p} />;
     case 'recipe': return <Recipe params={p} />;
@@ -80,7 +81,7 @@ function ScreenFor({ route, onSignOut, openProfile, root }) {
 }
 
 // A tapped notification opens the app at #open=<json>: go straight to that screen.
-const ROUTE_TAB = { family: 'cook', 'cook-setup': 'cook', shopping: 'cook', recipe: 'cook', prep: 'cook', assistant: 'cook', cook: 'cook', 'water-test': 'home', 'oil-guide': 'home', care: 'home', gifts: 'gifts', gathering: 'gatherings' };
+const ROUTE_TAB = { family: 'cook', 'cook-setup': 'cook', shopping: 'groceries', groceries: 'groceries', recipe: 'cook', prep: 'cook', assistant: 'cook', cook: 'cook', 'water-test': 'care', 'oil-guide': 'care', care: 'care', gifts: 'home', gathering: 'home' };
 function useOpenFromNotification(nav) {
   useEffect(() => {
     const go = () => {
@@ -138,7 +139,7 @@ function Main({ onSignOut }) {
             return (
               <div key={route.key} className={'screen' + (full ? ' is-full' : ' has-tabbar') + anim} hidden={!isTop}>
                 <div className="screen-scroll">
-                  <ScreenFor route={route} onSignOut={onSignOut} openProfile={openProfile} root={false} />
+                  <ScreenFor route={route} onSignOut={onSignOut} openProfile={openProfile} root={i === 0} />
                 </div>
               </div>
             );
@@ -228,8 +229,8 @@ function SidePanels({ children, setShared }) {
     nav.resetAll();
     setTimeout(async () => {
       if (k === 'cook') nav.switchTab('cook');
-      if (k === 'care') nav.switchTab('home', { name: 'care', params: {} });
-      if (k === 'oil') nav.switchTab('home', { name: 'oil-guide', params: {} });
+      if (k === 'care') nav.switchTab('care');
+      if (k === 'oil') nav.switchTab('care', { name: 'oil-guide', params: {} });
       if (k === 'review') nav.switchTab('home', { name: 'review', params: {} });
       if (k === 'gifts') nav.switchTab('gifts');
       if (k === 'plan') nav.switchTab('gatherings', { name: 'gathering-new', params: {} });

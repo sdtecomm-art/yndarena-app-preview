@@ -197,7 +197,7 @@ export default function Assistant({ params = {} }) {
         {ai.messages.map((m, i) => (
           <div key={i} className={'ai-msg is-' + m.role}>
             <div className="ai-bubble">{m.content}</div>
-            {m.proposal && <Proposal p={m.proposal} used={m.used} onUse={() => usePlan(i, m.proposal)} onList={() => nav.push('shopping')} />}
+            {m.proposal && <Proposal p={m.proposal} used={m.used} onUse={() => usePlan(i, m.proposal)} onList={() => nav.switchTab('groceries')} />}
           </div>
         ))}
         {busy && <div className="ai-msg is-assistant"><div className="ai-bubble ai-typing" aria-label="Planning"><span /><span /><span /></div></div>}

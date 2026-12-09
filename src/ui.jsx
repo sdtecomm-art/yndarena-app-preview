@@ -59,6 +59,7 @@ const P = {
   heat: 'M12 3.5c1 3-2.5 4.5-2.5 8a3.5 3.5 0 0 0 7 0c0-1.8-1-3-1.8-4-.2 1.3-.9 2-1.7 2.2.4-2.3-.2-4.6-1-6.2zM5 20.5h14',
   help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17h.01',
   external: 'M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5v5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5',
+  bookmark: 'M6.5 3.5h11v17L12 16.2l-5.5 4.3z',
 };
 
 export function Icon({ name, size = 22, stroke = 1.5, fill = 'none', className = '' }) {
@@ -76,6 +77,24 @@ const ART = Object.fromEntries(Object.entries(import.meta.glob('./assets/3d/*.we
   .map(([k, v]) => [k.split('/').pop().replace('.webp', ''), v]));
 export function Art({ name, size = 32, className = '' }) {
   return <img className={'art3d ' + className} src={ART[name]} width={size} height={size} alt="" aria-hidden="true" draggable="false" />;
+}
+
+// ---------- Gifts and Gatherings, everywhere but small (v21, 2026-12-09, owner) ----------
+// Not tabs any more: a quiet line in the places where they make sense, so people find them over time.
+const OFF = {
+  gift: { icon: 'gift', t: 'Gift dates', s: 'A reminder 21 and 10 days before', go: (nav) => nav.switchTab('gifts') },
+  gathering: { icon: 'people', t: 'Hosting soon?', s: 'Share a list, guests pick what they bring', go: (nav) => nav.switchTab('gatherings') },
+};
+export function OffTabLink({ kind, style, title, sub }) {
+  const nav = useNav();
+  const o = OFF[kind];
+  return (
+    <button className="off-link" style={style} onClick={() => o.go(nav)}>
+      <span className="off-ico" aria-hidden="true"><Icon name={o.icon} size={16} /></span>
+      <span className="grow"><span className="off-t">{title || o.t}</span><span className="off-s">{sub || o.s}</span></span>
+      <Icon name="chevron" size={14} />
+    </button>
+  );
 }
 
 // ---------- Brand ----------
