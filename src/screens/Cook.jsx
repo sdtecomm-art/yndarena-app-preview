@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap, Sheet, Art, OffTabLink, IconButton } from '../ui.jsx';
+import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap, Sheet, Art, OffTabLink, IconButton, hasArt } from '../ui.jsx';
 import { FamilyView } from './Family.jsx';
 import { iso, fromIso, DAY, fmtShort } from '../lib.js';
 import { IS_PREVIEW } from '../data/links.js';
@@ -388,9 +388,16 @@ export function RhythmCard() {
   const r = rhythm(user, today);
   return (
     <div className="rhythm" aria-label={`${r.count} of ${r.goal} dinners cooked this week`}>
-      <div className="rhythm-dots" aria-hidden="true">
-        {Array.from({ length: Math.max(r.goal, r.count) }, (_, i) => <span key={i} className={i < r.count ? 'on' : ''} />)}
-      </div>
+      {/* v21: 3D plates (empty = still to cook, served = cooked) once the art is in src/assets/3d; dots until then. */}
+      {hasArt('plate-served') && hasArt('plate-empty') ? (
+        <div className="rhythm-plates" aria-hidden="true">
+          {Array.from({ length: Math.max(r.goal, r.count) }, (_, i) => <Art key={i} name={i < r.count ? 'plate-served' : 'plate-empty'} size={34} className={i < r.count ? 'on' : ''} />)}
+        </div>
+      ) : (
+        <div className="rhythm-dots" aria-hidden="true">
+          {Array.from({ length: Math.max(r.goal, r.count) }, (_, i) => <span key={i} className={i < r.count ? 'on' : ''} />)}
+        </div>
+      )}
       <div className="grow">
         <div className="rhythm-t">{r.met ? 'This week counts' : `${r.count} of ${r.goal} dinners this week`}</div>
         <div className="rhythm-s">{r.streak >= 1 ? `${r.streak} ${r.streak === 1 ? 'week' : 'weeks'} in a row` : 'Cook 3 dinners to start your rhythm'}</div>

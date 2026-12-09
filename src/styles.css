@@ -1317,3 +1317,5 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .seg-mini button.is-on { background: var(--c-lilac); color: var(--c-violet-ink); }
 .empty-state { display: grid; gap: 14px; justify-items: center; text-align: center; padding-top: 32px; }
 .empty-state .btn { justify-self: stretch; }
+.rhythm-plates { display: flex; gap: 2px; flex: none; }
+.rhythm-plates .art3d:not(.on) { opacity: .85; }

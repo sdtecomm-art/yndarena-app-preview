@@ -75,6 +75,7 @@ export function Icon({ name, size = 22, stroke = 1.5, fill = 'none', className =
 // Controls, the tab bar and inline icons stay as line icons: they need states and read better small.
 const ART = Object.fromEntries(Object.entries(import.meta.glob('./assets/3d/*.webp', { eager: true, import: 'default' }))
   .map(([k, v]) => [k.split('/').pop().replace('.webp', ''), v]));
+export const hasArt = (name) => !!ART[name];
 export function Art({ name, size = 32, className = '' }) {
   return <img className={'art3d ' + className} src={ART[name]} width={size} height={size} alt="" aria-hidden="true" draggable="false" />;
 }
