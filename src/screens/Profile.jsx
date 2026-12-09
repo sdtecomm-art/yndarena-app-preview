@@ -85,7 +85,7 @@ function AssistantRow() {
     <>
       <button className="list-row" onClick={() => nav.switchTab('cook', { name: 'assistant', params: { t: Date.now() } })}>
         <div className="round-ico"><Icon name="spark" size={18} /></div>
-        <div className="grow"><div>{user.helper?.name ? `${user.helper.name} · your sous-chef` : 'Your sous-chef'}</div><div className="sub">{sub}</div></div>
+        <div className="grow"><div>{user.helper?.name ? `${user.helper.name} · your magic assistant` : 'Your magic assistant'}</div><div className="sub">{sub}</div></div>
         <Icon name="chevron" size={18} />
       </button>
       {a.sub && <button className="link" style={{ margin: '2px 0 8px 56px' }} onClick={() => { updateUser((u) => { delete u.aiSub; }); toast('Preview: plan cancelled. In the app this is done in the store settings.'); }}>Cancel plan (preview)</button>}
