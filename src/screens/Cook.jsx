@@ -57,7 +57,7 @@ export function SaveButton({ id, label, className = '' }) {
   const flip = (e) => {
     e.stopPropagation();
     updateUser((u) => { u.saved = { ...(u.saved || {}) }; if (on) delete u.saved[id]; else u.saved[id] = iso(today); });
-    toast(on ? 'Removed from saved.' : 'Saved.');
+    toast(on ? 'Removed from saved.' : 'Saved. Find it in Cook, top right.');
   };
   return (
     <button className={'save-btn' + (on ? ' is-on' : '') + ' ' + className} onClick={flip} aria-pressed={on} aria-label={on ? 'Saved. Tap to remove' : 'Save this dinner'}>
@@ -102,8 +102,12 @@ export default function Cook() {
   const pick = [...ideas.slice(start), ...ideas.slice(0, start)].slice(0, 6);
   return (
     <div className="cook">
-      <header className="care-head pad">
+      <header className="care-head pad row-between">
         <h1 className="display-l">Cook</h1>
+        {/* v21: saved dinners one tap away, always in the same place. */}
+        <button className="saved-btn" onClick={() => nav.push('recipes', { filter: 'saved' })} aria-label={`Saved dinners, ${saved.length}`}>
+          <Icon name="bookmark" size={18} fill={saved.length ? 'currentColor' : 'none'} /><span>Saved</span>{saved.length > 0 && <span className="saved-n">{saved.length}</span>}
+        </button>
       </header>
       <div className="pad"><button className="search-fake" onClick={() => nav.push('recipes', { focus: true })}><Icon name="search" size={18} /><span>What would you like to cook?</span></button></div>
       {tonight(user, today) && <section className="pad" aria-label="Tonight" style={{ margin: '18px 0' }}><div className="section-label"><span>Tonight</span></div><TonightCard r={tonight(user, today)} /></section>}
@@ -170,7 +174,7 @@ export function Recipes({ params = {} }) {
     .sort((a, b) => (filter === 'quick' || filter === '30' ? (a.time || 99) - (b.time || 99) : 0));
   return (
     <>
-      <TopBar title="All dinners" />
+      <TopBar title={filter === 'saved' ? 'Saved' : 'All dinners'} />
       <section className="pad cook-all" aria-label="All dinners">
         <label className="search-box"><Icon name="search" size={18} />
           <input autoFocus={!!params.focus} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chicken, pasta, tacos…" aria-label="Search dinners" />
