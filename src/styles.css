@@ -1319,3 +1319,7 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .empty-state .btn { justify-self: stretch; }
 .rhythm-plates { display: flex; gap: 2px; flex: none; }
 .rhythm-plates .art3d:not(.on) { opacity: .85; }
+.chip.chip-ico { display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; }
+.chip.chip-ico .art3d { flex: none; }
+.dotd-photo { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.recipe-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; display: block; }

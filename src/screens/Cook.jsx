@@ -116,14 +116,14 @@ export default function Cook() {
 
       <section className="pad discover" aria-label="Ideas">
         <div className="quick-row" role="list">
-          {QUICK.map(([k, l]) => <button key={k} role="listitem" className="chip" onClick={() => nav.push('recipes', { filter: k })}>{l}</button>)}
+          {QUICK.map(([k, l]) => <button key={k} role="listitem" className="chip chip-ico" onClick={() => nav.push('recipes', { filter: k })}>{hasArt('f-' + k) && <Art name={'f-' + k} size={22} />}{l}</button>)}
         </div>
         <div className="dotd">
           <div className="dotd-k">Dinner of the day</div>
           <button className="dotd-open" onClick={() => nav.push('recipe', { id: ofDay.id, people })}>
             <span className="dotd-t">{ofDay.name}</span>
             <span className="dotd-s">{ofDay.time} min · {ofDay.blurb}</span>
-            <PhotoSlot shot={`${ofDay.name}, plated at home.`} ratio="16 / 10" className="dotd-img" />
+            {ofDay.photo ? <img className="dotd-img dotd-photo" src={ofDay.photo} alt="" /> : <PhotoSlot shot={`${ofDay.name}, plated at home.`} ratio="16 / 10" className="dotd-img" />}
           </button>
           <SaveButton id={ofDay.id} label className="dotd-save" />
         </div>
@@ -176,7 +176,7 @@ export function Recipes({ params = {} }) {
           <input autoFocus={!!params.focus} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chicken, pasta, tacos…" aria-label="Search dinners" />
         </label>
         <div className="quick-row" style={{ marginTop: 12 }}>
-          {[['all', 'All'], ['saved', 'Saved'], ...QUICK].map(([id, l]) => <Chip key={id} active={filter === id} onClick={() => setFilter(id)}>{l}</Chip>)}
+          {[['all', 'All'], ['saved', 'Saved'], ...QUICK].map(([id, l]) => <Chip key={id} className={hasArt('f-' + id) ? 'chip-ico' : ''} active={filter === id} onClick={() => setFilter(id)}>{hasArt('f-' + id) && <Art name={'f-' + id} size={22} />}{l}</Chip>)}
         </div>
         <p className="small muted" style={{ margin: '12px 0 4px' }}>{list.length} {list.length === 1 ? 'dinner' : 'dinners'}</p>
         {list.length ? <div className="rc-grid">{list.map((r) => <RecipeCard key={r.id} r={r} people={people} />)}</div>
@@ -557,7 +557,7 @@ export function Recipe({ params }) {
     <>
       <TopBar title="Recipe" right={<SaveButton id={r.id} />} />
       <article className="pad recipe has-dock">
-        <PhotoSlot shot={`${r.name}, plated at home, with the board it was prepped on.`} ratio="4 / 3" />
+        {r.photo ? <img className="recipe-photo" src={r.photo} alt={r.name} /> : <PhotoSlot shot={`${r.name}, plated at home, with the board it was prepped on.`} ratio="4 / 3" />}
         <div className="eyebrow" style={{ marginTop: 16 }}>{DIET_LABEL[r.diet]} · {r.time} min</div>
         <h1 className="display-m" style={{ marginTop: 6 }}>{r.name}</h1>
         <Byline r={r} />

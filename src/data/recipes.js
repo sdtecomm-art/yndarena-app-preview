@@ -40,7 +40,11 @@ export const SAFE = {
 };
 export const LEFTOVERS = 'Leftovers: into the fridge within 2 hours, eat within 3 to 4 days.';
 
-const R = (o) => ({ servings: 4, ...o });
+// v21 photos (2026-12-09, owner): generated for Yndarena from our own recipe names, styled after a study of
+// well-rated recipe apps; no third-party photo was used as a source.
+const PHOTOS = Object.fromEntries(Object.entries(import.meta.glob('../media/recipes/*.webp', { eager: true, import: 'default' }))
+  .map(([k, v]) => [k.split('/').pop().replace('.webp', ''), v]));
+const R = (o) => ({ servings: 4, photo: PHOTOS[o.id] || null, ...o });
 
 export const RECIPES = [
   // ---------- Chicken ----------
