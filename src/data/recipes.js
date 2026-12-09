@@ -16,6 +16,8 @@
 // diet: meat | fish | vegetarian | vegan · protein: chicken | beef | pork | turkey | fish | shellfish | plant | egg
 // contains: gluten | dairy | egg | soy | fish | shellfish | peanut | treenut | sesame
 
+import { MORE, TAGS } from './recipes-more.js';
+
 export const AISLES = [
   ['P', 'Produce'], ['M', 'Meat & seafood'], ['D', 'Dairy & eggs'], ['B', 'Bakery'], ['A', 'Pantry'], ['F', 'Frozen'], ['S', 'Spices & oils'],
   ['O', 'For your family recipes'],
@@ -44,7 +46,7 @@ export const LEFTOVERS = 'Leftovers: into the fridge within 2 hours, eat within 
 // well-rated recipe apps; no third-party photo was used as a source.
 const PHOTOS = Object.fromEntries(Object.entries(import.meta.glob('../media/recipes/*.webp', { eager: true, import: 'default' }))
   .map(([k, v]) => [k.split('/').pop().replace('.webp', ''), v]));
-const R = (o) => ({ servings: 4, photo: PHOTOS[o.id] || null, ...o });
+const R = (o) => ({ servings: 4, meal: ['dinner'], method: [], occasion: [], photo: PHOTOS[o.id] || null, ...o, steps: o.steps || o.ways?.[0]?.steps || [] });
 
 export const RECIPES = [
   // ---------- Chicken ----------
@@ -270,7 +272,11 @@ export const RECIPES = [
     prep: { v: ['Cut the cucumber, carrots and pepper into matchsticks.', 'Slice the green onions, grate the ginger and garlic.'], c: ['Roughly chop the peanuts.'] },
     ahead: ['Cut the vegetables. Whisk the sauce.'],
     steps: ['Boil the noodles; rinse under cold water.', 'Whisk peanut butter, soy sauce, vinegar, maple syrup, ginger, garlic and 1/4 cup hot water.', 'Toss noodles, vegetables and sauce. Top with peanuts and green onions.'] }),
+  // v22: breakfast, lunch, snacks, dessert and more dinners (recipes-more.js).
+  ...MORE.map(R),
 ];
+for (const r of RECIPES) if (TAGS[r.id]) Object.assign(r, TAGS[r.id]);
+export const isDinner = (r) => (r.meal || ['dinner']).includes('dinner');
 
 // ---------- Helpers ----------
 export const DIETS = [
@@ -298,6 +304,7 @@ export function setFamily(list) { FAMILY = (list || []).map(familyRecipe); }
 export const familyList = () => FAMILY;
 export const byId = (id) => RECIPES.find((r) => r.id === id) || FAMILY.find((r) => r.id === id);
 export function fits(r, prefs) {
+  if (r.needs && prefs.gear && !prefs.gear.includes(r.needs)) return false;
   if (!DIET_OK[prefs.diet || 'all'].includes(r.diet)) return false;
   if (r.time > (prefs.maxTime || 999)) return false;
   for (const a of prefs.avoid || []) {
@@ -310,7 +317,7 @@ export function fits(r, prefs) {
 // Seeded shuffle so a plan is stable until the person asks for another.
 function rng(seed) { let s = 0; for (const ch of String(seed)) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 export function pickDinners(prefs, count, seed, keep = []) {
-  const pool = RECIPES.filter((r) => fits(r, prefs));
+  const pool = RECIPES.filter((r) => isDinner(r) && fits(r, prefs));
   const rand = rng(seed);
   const shuffled = pool.map((r) => [rand(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const out = [];

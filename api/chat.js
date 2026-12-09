@@ -3,7 +3,7 @@
 // app shows for the person to accept. Costs are capped per request here; the weekly allowance per Home is counted
 // in the app for this preview (a real backend counts it on the server, per account).
 import Anthropic from '@anthropic-ai/sdk';
-import { RECIPES, SAFE, BOARDS } from '../src/data/recipes.js';
+import { RECIPES, SAFE, BOARDS, isDinner } from '../src/data/recipes.js';
 
 const MODEL = 'claude-haiku-5-5';
 const MAX_LOOPS = 4; // model calls per message, tools included
@@ -13,9 +13,9 @@ const MAX_CHARS = 600; // per message from the person
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // The library, one line per dinner. Stable text, so it sits in the cached part of the prompt.
-const CATALOG = RECIPES.map((r) => {
+const CATALOG = RECIPES.filter(isDinner).map((r) => {
   const main = r.ing.filter((x) => ['M', 'P'].includes(x[3])).slice(0, 5).map((x) => x[2]).join(', ');
-  return `${r.id} | ${r.name} | ${r.time} min | diet ${r.diet} | protein ${r.protein} | contains ${r.contains.join(', ') || 'none'} | main: ${main}`;
+  return `${r.id} | ${r.name} | ${r.slow ? `${r.time} min hands-on + ${r.slow} slow cooker` : `${r.time} min`} | diet ${r.diet} | protein ${r.protein} | contains ${r.contains.join(', ') || 'none'} | main: ${main}`;
 }).join('\n');
 
 const SYSTEM = `You are the household's assistant inside the Yndarena app, an AI helper. Yndarena makes a set of three wooden cutting boards (Meat & Fish, Fruits & Vegetables, Cheese & Bread). You help one household plan this week's dinners.

@@ -19,6 +19,7 @@ export const CATEGORIES = [
 export const CATALOG = [
   { id: 'plan-week', cat: 'cook', when: 'Sunday 10:00, if next week has no plan', title: 'Plan the week’s dinners', body: 'Two minutes now, one shopping list for the week.', route: 'cook-setup' },
   { id: 'shop', cat: 'cook', when: 'The day after planning, 11:00, if the list still has items to buy', title: 'Your shopping list is ready', body: '{n} things for {d} dinners, sorted by aisle.', route: 'shopping' },
+  { id: 'slow-start', cat: 'cook', when: 'Day of a slow cooker dinner: 9:00 for 8 hours, 13:00 for 4 to 5', title: 'Start the slow cooker', body: '{recipe} needs {slow} on low. About 20 minutes to get it going.', route: 'recipe' },
   { id: 'tonight', cat: 'cook', when: 'Each planned night, 16:30', title: 'Tonight: {recipe}', body: '{mins}{boards}', route: 'recipe' },
   { id: 'prep', cat: 'cook', when: 'The evening before a dinner with prep-ahead steps, 19:30', title: 'Five minutes for tomorrow', body: '{task}', route: 'prep' },
   { id: 'cooked', cat: 'rhythm', when: 'The morning after a planned dinner not marked as cooked, 9:30 (at most twice a week)', title: 'Did you make the {recipe}?', body: 'Mark it as cooked to keep your week.', route: 'recipe' },
@@ -37,7 +38,7 @@ export const CATALOG = [
 // 1 = always worth it: someone depends on it, or it is the heart of the product.
 // 2 = on by default, inside the budget (gift dates first, then Sunday planning, then tonight's dinner). 3 = extras, off unless the person turns them on.
 // Milestones are never pushed: they show inside the app only.
-export const TIER = { 'gather-claim': 1, 'gather-24h': 1, 'gather-3h': 1, 'water-test': 1, 'oil-pending': 1, 'gift-21': 2, 'gift-10': 2, 'plan-week': 2.2, tonight: 2.4, shop: 3, prep: 3, cooked: 3, 'keep-week': 3, milestone: 0 };
+export const TIER = { 'gather-claim': 1, 'gather-24h': 1, 'gather-3h': 1, 'water-test': 1, 'oil-pending': 1, 'gift-21': 2, 'gift-10': 2, 'plan-week': 2.2, tonight: 2.4, 'slow-start': 2.3, shop: 3, prep: 3, cooked: 3, 'keep-week': 3, milestone: 0 };
 export const EXTRAS = [
   ['shop', 'Shopping list ready', 'The day after you plan'],
   ['prep', 'Prep ahead', 'The evening before, when a dinner has something to cut early'],
@@ -89,7 +90,8 @@ export function plan(user, today, email, now = Date.now()) {
     for (const day of p.days) {
       const r = byId(day.id); if (!r) continue;
       const date = fromIso(day.date);
-      add('tonight', at(date, 16, 30), { recipe: r.name.split(' with ')[0], mins: r.family || !r.time ? '' : `${r.time} min. `, boards: r.family ? 'From your family recipes.' : r.prep.m?.length ? 'Vegetables first, then the Meat & Fish board.' : 'All on the Fruits & Vegetables board.', k: day.date }, { id: r.id, people });
+      if (r.slow) add('slow-start', at(date, r.slow === '8 h' ? 9 : 13), { recipe: r.name.split(' with ')[0], slow: r.slow, k: day.date }, { id: r.id, people });
+      add('tonight', at(date, 16, 30), { recipe: r.name.split(' with ')[0], mins: r.family || !r.time ? '' : r.slow ? 'Slow cooker: it should be on already. ' : `${r.time} min. `, boards: r.family ? 'From your family recipes.' : r.prep.m?.length ? 'Vegetables first, then the Meat & Fish board.' : 'All on the Fruits & Vegetables board.', k: day.date }, { id: r.id, people });
       if (r.ahead?.length) add('prep', at(new Date(date.getTime() - DAY), 19, 30), { task: `${r.ahead[0]} For ${r.name.split(' with ')[0].toLowerCase()}.`, k: day.date });
       const cooked = (user.cook.cooked || []).some((c) => c.date === day.date && c.id === r.id);
       if (!cooked) add('cooked', at(new Date(date.getTime() + DAY), 9, 30), { recipe: r.name.split(' with ')[0].toLowerCase(), k: day.date }, { id: r.id, people });

@@ -1337,3 +1337,21 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .shop-bulk .btn { background: var(--c-cream); color: var(--c-black); }
 .toast.has-action { display: flex; align-items: center; gap: 14px; text-align: left; padding-right: 10px; }
 .toast-act { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
+/* v22: Explore by */
+.explore-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.xt { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 92px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--c-line); text-align: left; font-family: var(--sans); font-size: 15px; font-weight: 500; color: var(--c-black); }
+.xt.is-0 { background: #efeaf7; } .xt.is-1 { background: #e9ede3; } .xt.is-2 { background: #f6e8ea; }
+.xt.is-3 { background: #e6edf3; } .xt.is-4 { background: #f5f0dc; } .xt.is-5 { background: #f3ece0; }
+.xt:active { transform: scale(.98); }
+.xt-dot { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.7); border: 1px solid var(--c-line); }
+.dd-chip { display: inline-flex; align-items: center; gap: 6px; }
+.dd-chip svg { transform: rotate(90deg); opacity: .6; }
+.fs-list { margin-top: 6px; }
+.fs-row { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--c-line); font-family: var(--sans); font-size: 15px; cursor: pointer; }
+.fs-ph { width: 26px; height: 26px; border-radius: 50%; background: var(--c-lilac-soft); border: 1px solid var(--c-line); flex: none; }
+.ing-group { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--c-taupe); margin: 16px 0 2px; }
+.recipe-needs { display: flex; gap: 6px; align-items: center; margin-top: 8px; color: var(--c-violet-ink); }
+.cook-night { flex-wrap: wrap; }
+.cook-more { box-sizing: border-box; max-width: 100%; flex-basis: 100%; display: flex; align-items: center; gap: 8px; padding: 0 0 10px 56px; margin-top: -4px; }
+.cook-more-open { display: block; flex: 1; min-width: 0; text-align: left; font-family: var(--sans); font-size: 13px; color: var(--c-brown); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cook-more-k { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 8px; background: var(--c-lilac); color: var(--c-violet-ink); font-size: 11px; font-weight: 600; }

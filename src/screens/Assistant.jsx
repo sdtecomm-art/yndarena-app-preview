@@ -3,7 +3,8 @@ import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { TopBar, Button, Icon, Chip, useToast, Art } from '../ui.jsx';
 import { iso, fromIso, DAY, fmtDate, addMonthClamped, daysBetween } from '../lib.js';
-import { byId, familyList, RECIPES, itemKey } from '../data/recipes.js';
+import { byId, familyList, RECIPES, itemKey, isDinner } from '../data/recipes.js';
+import { timeText } from '../data/explore.js';
 
 // Kitchen assistant (v17, voice in v17.1): talk or type, and it plans the week from Yndarena's recipes and the family recipes.
 // It proposes; the plan changes only when the person taps "Use this plan". 15 messages a week per Home, back on
@@ -20,7 +21,7 @@ export function localMatches(text, limit = 3) {
   const veg = /\bvegan\b/.test(t) ? ['vegan'] : /vegetarian|meatless/.test(t) ? ['vegetarian', 'vegan'] : null;
   const quick = /quick|fast|tonight|20 min|30 min/.test(t);
   if (!words.length && !veg) return [];
-  return [...RECIPES, ...familyList()]
+  return [...RECIPES.filter(isDinner), ...familyList()]
     .filter((r) => !veg || veg.includes(r.diet))
     .map((r) => {
       const hay = [r.name, ...r.ing.map((x) => x[2])].map((x) => x.toLowerCase()).join(' | ');
@@ -242,7 +243,7 @@ export default function Assistant({ params = {} }) {
             {fallback.map((r) => (
               <button key={r.id} className="cook-row" onClick={() => nav.push('recipe', { id: r.id, people: user.cook?.prefs?.people || 4 })}>
                 <span className={'cook-dot is-' + r.diet} aria-hidden="true" />
-                <span className="grow"><span className="cook-row-t">{r.name}</span><span className="cook-row-s">{r.time ? `${r.time} min` : 'Family recipe'}</span></span>
+                <span className="grow"><span className="cook-row-t">{r.name}</span><span className="cook-row-s">{r.family ? 'Family recipe' : timeText(r)}</span></span>
                 <Icon name="chevron" size={16} />
               </button>
             ))}
@@ -321,7 +322,7 @@ function Proposal({ p, used, onUse, onList }) {
           return (
             <li key={d.date}>
               <span className="ai-plan-day">{DOW[date.getUTCDay()]} {date.getUTCDate()}</span>
-              <span className="ai-plan-name">{r ? r.name : 'Not available'}{r?.time ? <small>{r.time} min</small> : null}</span>
+              <span className="ai-plan-name">{r ? r.name : 'Not available'}{r?.time ? <small>{timeText(r)}</small> : null}</span>
             </li>
           );
         })}
