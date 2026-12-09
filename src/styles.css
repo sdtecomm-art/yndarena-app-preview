@@ -1331,3 +1331,9 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .shop-x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--c-taupe); cursor: pointer; border-radius: 10px; margin-right: -10px; }
 .shop-x:hover { color: var(--c-black); }
 .shop-removed { margin: 14px 0 0; }
+/* v22: remove many grocery items at once */
+.shop-bulk { position: sticky; top: 8px; z-index: 5; display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 10px 12px 10px 16px; border-radius: 16px; background: var(--c-black); color: var(--c-cream); font-family: var(--sans); font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.16); }
+.shop-bulk .link { color: var(--c-cream); }
+.shop-bulk .btn { background: var(--c-cream); color: var(--c-black); }
+.toast.has-action { display: flex; align-items: center; gap: 14px; text-align: left; padding-right: 10px; }
+.toast-act { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }

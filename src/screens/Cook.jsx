@@ -57,7 +57,9 @@ export function SaveButton({ id, label, className = '' }) {
   const flip = (e) => {
     e.stopPropagation();
     updateUser((u) => { u.saved = { ...(u.saved || {}) }; if (on) delete u.saved[id]; else u.saved[id] = iso(today); });
-    toast(on ? 'Removed from saved.' : 'Saved. Find it in Cook, top right.');
+    const was = savedOf(user)[id];
+    if (on) toast('Removed from saved.', { action: { label: 'Undo', fn: () => updateUser((u) => { u.saved = { ...(u.saved || {}), [id]: was }; }) } });
+    else toast('Saved. Find it in Cook, top right.');
   };
   return (
     <button className={'save-btn' + (on ? ' is-on' : '') + ' ' + className} onClick={flip} aria-pressed={on} aria-label={on ? 'Saved. Tap to remove' : 'Save this dinner'}>
@@ -721,7 +723,16 @@ export function Shopping({ root }) {
   const toggle = (k) => updateUser((u) => { u.cook.have = u.cook.have || {}; u.cook.have[k] = !u.cook.have[k]; });
   // v21: take an item off this week's list (already have plenty, or skipping it). It can be put back.
   const removed = cookOf(user).removed || {};
-  const remove = (k) => { updateUser((u) => { u.cook.removed = { ...(u.cook.removed || {}), [k]: true }; }); toast('Removed from the list.'); };
+  const remove = (k) => {
+    updateUser((u) => { u.cook.removed = { ...(u.cook.removed || {}), [k]: true }; });
+    toast('Removed from the list.', { action: { label: 'Undo', fn: () => updateUser((u) => { const r = { ...(u.cook.removed || {}) }; delete r[k]; u.cook.removed = r; }) } });
+  };
+  // v22: many at once. Tick what you already have or bought, then take all of it off the list in one tap.
+  const removeMany = (keys) => {
+    if (!keys.length) return;
+    updateUser((u) => { u.cook.removed = { ...(u.cook.removed || {}), ...Object.fromEntries(keys.map((k) => [k, true])) }; });
+    toast(`${keys.length} removed from the list.`, { action: { label: 'Undo', fn: () => updateUser((u) => { const r = { ...(u.cook.removed || {}) }; for (const k of keys) delete r[k]; u.cook.removed = r; }) } });
+  };
   const restoreAll = () => updateUser((u) => { u.cook.removed = {}; });
   // Several at once: one per line or separated by commas, as when pasting a list.
   const addExtra = () => {
@@ -737,6 +748,7 @@ export function Shopping({ root }) {
   const buy = shown.filter((i) => !i.staple);
   const staples = shown.filter((i) => i.staple);
   const left = buy.filter((i) => !have[i.key]);
+  const ticked = shown.filter((i) => have[i.key]).map((i) => i.key);
   const share = async () => {
     const lines = AISLES.flatMap(([a, label]) => { const xs = left.filter((i) => i.aisle === a); return xs.length ? [label.toUpperCase(), ...xs.map((i) => '- ' + itemLine(i)), ''] : []; });
     const body = ['Shopping list', '', ...lines, ...extra.map((x) => '- ' + x.text)].join('\n');
@@ -752,6 +764,13 @@ export function Shopping({ root }) {
             {[['aisle', 'By aisle'], ['recipe', 'By dinner']].map(([k, l]) => <button key={k} aria-pressed={sort === k} className={sort === k ? 'is-on' : ''} onClick={() => setSort(k)}>{l}</button>)}
           </div>
         </div>
+        {ticked.length > 0 && (
+          <div className="shop-bulk" role="region" aria-label="Checked items">
+            <span className="grow">{ticked.length} checked</span>
+            <button className="link" onClick={() => updateUser((u) => { u.cook.have = { ...(u.cook.have || {}) }; for (const k of ticked) delete u.cook.have[k]; })}>Uncheck</button>
+            <Button small onClick={() => removeMany(ticked)}>Remove {ticked.length === 1 ? 'it' : `all ${ticked.length}`}</Button>
+          </div>
+        )}
         {items.missing?.map((r) => (
           <div key={r.id} className="shop-missing" role="note">
             <Icon name="info" size={16} />
@@ -782,6 +801,8 @@ export function Shopping({ root }) {
           <h2 className="label">Check you have</h2>
           {staples.map((i) => <ShopRow key={i.key} i={i} done={!!have[i.key]} onToggle={() => toggle(i.key)} onRemove={() => remove(i.key)} />)}
         </section>
+        {shown.length > 0 && <ConfirmTap onConfirm={() => removeMany(shown.map((i) => i.key))}
+          render={(armed, tap) => <Button small block variant="text" onClick={tap}>{armed ? `Tap again to remove all ${shown.length}` : 'Remove everything from the list'}</Button>} />}
         {nRemoved > 0 && <p className="small muted shop-removed">{nRemoved} removed from this list. <button className="link" onClick={restoreAll}>Put them back</button></p>}
         <section className="shop-sec">
           <h2 className="label">Your own items</h2>

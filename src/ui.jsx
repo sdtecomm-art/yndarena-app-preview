@@ -278,20 +278,28 @@ export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
   const t = useRef();
   const t2 = useRef();
-  // Shown for 2.6 s, then it fades and sinks away over 0.6 s instead of vanishing.
-  const show = useCallback((msg) => {
-    setToast({ msg, k: Date.now(), leaving: false });
+  // Shown for 2.6 s, then it fades and sinks away over 0.6 s instead of vanishing. With an action (Undo) it stays
+  // 4.5 s so there is time to tap it.
+  const show = useCallback((msg, opt = {}) => {
+    setToast({ msg, action: opt.action || null, k: Date.now(), leaving: false });
     clearTimeout(t.current); clearTimeout(t2.current);
     t.current = setTimeout(() => {
       setToast((x) => x && { ...x, leaving: true });
       t2.current = setTimeout(() => setToast(null), 600);
-    }, 2600);
+    }, opt.action ? 4500 : 2600);
   }, []);
-  return <ToastCtx.Provider value={{ show, toast }}>{children}</ToastCtx.Provider>;
+  const hide = useCallback(() => { clearTimeout(t.current); clearTimeout(t2.current); setToast(null); }, []);
+  return <ToastCtx.Provider value={{ show, hide, toast }}>{children}</ToastCtx.Provider>;
 }
 export function ToastHost() {
-  const { toast } = useContext(ToastCtx);
-  return toast ? <div key={toast.k} className={'toast' + (toast.leaving ? ' is-leaving' : '')} role="status">{toast.msg}</div> : null;
+  const { toast, hide } = useContext(ToastCtx);
+  if (!toast) return null;
+  return (
+    <div key={toast.k} className={'toast' + (toast.action ? ' has-action' : '') + (toast.leaving ? ' is-leaving' : '')} role="status">
+      <span>{toast.msg}</span>
+      {toast.action && <button className="toast-act" onClick={() => { toast.action.fn(); hide(); }}>{toast.action.label}</button>}
+    </div>
+  );
 }
 export const useToast = () => useContext(ToastCtx).show;
 
