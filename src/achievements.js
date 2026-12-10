@@ -3,9 +3,13 @@
 import { rhythm, MILESTONES } from './rhythm.js';
 import { host } from './gatherings/sim.js';
 import { startInstant } from './gatherings/model.js';
+import { byId } from './data/recipes.js';
 
 // tier: 'small' a soft chime, 'big' a fuller one with the rosemary laurel, 'grand' the year.
 export const ACHIEVEMENTS = {
+  // v26 (owner): the first meal cooked, and each recipe made for the first time, as in ReciMe. Our own words.
+  'cooked-first': { group: 'Cooking', title: 'Well done, chef', sub: 'Your first meal cooked with Yndarena.', icon: 'cook', tier: 'big' },
+  recipe: { group: 'Cooking', title: 'New in your kitchen', sub: 'You made this recipe for the first time.', icon: 'cook', tier: 'small' },
   week: { group: 'Weekly rhythm', title: 'This week counts', sub: 'A meal cooked at home this week.', icon: 'cook', tier: 'small' },
   'weeks-2': { group: 'Weekly rhythm', title: 'Two weeks in a row', sub: 'Cooking at home, two weeks running.', badge: '2', tier: 'small' },
   'weeks-4': { group: 'Weekly rhythm', title: 'Four weeks of cooking at home', sub: 'A month of meals around your table.', badge: '4', tier: 'big' },
@@ -29,6 +33,9 @@ export function qualified(user, today, email) {
   if (r.met) out.push('week:' + r.weekStart);
   for (const m of MILESTONES) if (r.streak >= m) out.push('weeks-' + m);
   if ((user.cook?.family || []).length) out.push('family-first');
+  const cooked = user.cook?.cooked || [];
+  if (cooked.length) out.push('cooked-first');
+  for (const id of new Set(cooked.map((c) => c.id))) out.push('recipe:' + id);
   const checks = user.care?.checks || [];
   if (checks.length >= 1) out.push('water-first');
   if (checks.length >= 3) out.push('care-3');
@@ -41,5 +48,11 @@ export function qualified(user, today, email) {
   return out;
 }
 // The order the preview and the showcase video play them in.
-export const SHOWCASE = ['water-first', 'oiled', 'gift-first', 'family-first', 'week', 'weeks-4', 'care-3', 'gathering-first', 'weeks-52'];
-export const achievementOf = (key) => ACHIEVEMENTS[key.split(':')[0]];
+export const SHOWCASE = ['cooked-first', 'water-first', 'oiled', 'gift-first', 'family-first', 'week', 'weeks-4', 'care-3', 'gathering-first', 'weeks-52'];
+export const achievementOf = (key) => {
+  const [k, id] = key.split(':');
+  const a = ACHIEVEMENTS[k];
+  if (k !== 'recipe') return a;
+  const r = byId(id);
+  return { ...a, sub: r ? `You made ${r.name} for the first time.` : a.sub };
+};

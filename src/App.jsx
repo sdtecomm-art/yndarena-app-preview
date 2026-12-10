@@ -113,9 +113,17 @@ function useAchievements() {
     const earned = user.achievements;
     const day = iso(today);
     if (!earned) { updateUser((u) => { u.achievements = Object.fromEntries(keys.map((k) => [k, day])); }); return; }
-    const fresh = keys.filter((k) => !earned[k]);
+    // v26: the cooking ones are new. Homes that already cooked get them recorded quietly, once.
+    const quiet = !earned.v26 ? keys.filter((k) => k === 'cooked-first' || k.startsWith('recipe:')) : [];
+    let fresh = keys.filter((k) => !earned[k] && !quiet.includes(k));
+    if (!fresh.length && !quiet.length) return;
+    updateUser((u) => { for (const k of [...fresh, ...quiet]) u.achievements[k] = day; u.achievements.v26 = day; });
+    // One cooking moment at a time: the first meal ever stands in for the week and the recipe; a new recipe
+    // gives way to anything else earned in the same tap.
+    if (fresh.includes('cooked-first')) fresh = fresh.filter((k) => !k.startsWith('recipe:') && !k.startsWith('week:'));
+    else if (fresh.some((k) => !k.startsWith('recipe:'))) fresh = fresh.filter((k) => !k.startsWith('recipe:'));
+    else fresh = fresh.slice(0, 1);
     if (!fresh.length) return;
-    updateUser((u) => { for (const k of fresh) u.achievements[k] = day; });
     // All of them, one after another: the most significant first (the 4-week milestone before the week).
     const rank = { grand: 3, big: 2, small: 1 };
     fresh.map((k, i) => [k, i]).sort((a, b) => (rank[achievementOf(b[0]).tier] || 0) - (rank[achievementOf(a[0]).tier] || 0) || a[1] - b[1])
