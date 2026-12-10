@@ -404,7 +404,6 @@ function BoardSchedule({ care, today }) {
           </li>
         ))}
       </ol>
-      <p className="bs-note"><Icon name="drop" size={14} /> Water test first. Looks dry? Oil it now.</p>
     </section>
   );
 }
