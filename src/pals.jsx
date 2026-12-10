@@ -7,7 +7,7 @@ import { Art, hasArt } from './ui.jsx';
 export const PALS = [
   { key: 'olive', label: 'Olive sprig', name: 'Olive', stand: 'x-mediterranean' },
   { key: 'pot', label: 'Copper pot', name: 'Copper', stand: 'x-onepot' },
-  { key: 'board', label: 'Cutting board', name: 'Maple', stand: 'board-oiling' },
+  { key: 'board', label: 'Cutting board', name: 'Walnut', stand: 'board-oiling' },
   { key: 'lemon', label: 'Lemon', name: 'Lemon', stand: 'x-fruit' },
   { key: 'basil', label: 'Basil pot', name: 'Basil', stand: 'f-vegetarian' },
   { key: 'garlic', label: 'Garlic', name: 'Clove', stand: 'x-italian' },
