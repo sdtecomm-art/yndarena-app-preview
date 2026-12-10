@@ -10,19 +10,21 @@ import { GatheringCard } from './Gatherings.jsx';
 import { useShared } from '../gatherings/useShared.js';
 import { host } from '../gatherings/sim.js';
 import { startInstant } from '../gatherings/model.js';
-import { PalArt, kitchenName, greeting } from '../pals.jsx';
+import { PalArt, kitchenName } from '../pals.jsx';
 
 const MAX_GIFTS = 3;
 
+// v23.3 (owner, 2026-12-10): top right is the Home's profile, as on Instagram or recipe apps: the person's name
+// and a round picture. The Home number lives in Your Home.
 export function AppHead({ onProfile }) {
   const { homeNo, user } = useStore();
-  const k = kitchenName(user);
+  const label = user.firstName || kitchenName(user) || 'Your Home';
   return (
     <div className="app-head">
       <img className="wordmark" src={WORDMARK} alt="Yndarena, turning houses into homes" />
-      <button className={'home-chip' + (k ? ' is-named' : '')} onClick={onProfile} aria-label={`${k ? k + ', ' : ''}Home No. ${homeNo}. Open your Home settings`}>
-        {user.avatar ? <span className="hc-avatar"><PalArt size={30} /></span> : <Sprig />}
-        {k ? <span className="hc-two"><span>{k}</span><span className="hc-no">No. {homeNo}</span></span> : <>Home No. {homeNo}</>}
+      <button className="me-btn" onClick={onProfile} aria-label={`${label}, Home No. ${homeNo}. Open your profile`}>
+        <span className="me-name">{label}</span>
+        <span className="me-ring"><span className="me-pic">{user.avatar ? <PalArt size={34} /> : <Sprig />}</span></span>
       </button>
     </div>
   );
@@ -163,16 +165,6 @@ function GatheringsBlock() {
   );
 }
 
-// v23: one short hello by first name. Nothing to do.
-function HomeHello({ user }) {
-  if (!user.firstName) return null;
-  return (
-    <section className="home-hello pad" aria-label="Hello">
-      <h1 className="home-hello-t">{greeting()}, {user.firstName}.</h1>
-    </section>
-  );
-}
-
 export default function Home({ openProfile }) {
   const { user, today } = useStore();
   const nav = useNav();
@@ -180,7 +172,6 @@ export default function Home({ openProfile }) {
   return (
     <div className="home">
       <AppHead onProfile={openProfile} />
-      <HomeHello user={user} />
       {/* v22.2: tonight (or planning) first, then the boards, then a date only when it's close. The assistant lives in Cook. */}
       <CookBlock user={user} today={today} />
       <BoardsRow care={user.care} today={today} />
