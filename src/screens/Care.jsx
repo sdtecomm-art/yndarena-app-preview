@@ -5,9 +5,6 @@ import { TopBar, Button, Kicker, Icon, Sheet, DemoNote, Sprig, Chip, Empty, useT
 import { PRODUCTS, productsOf, currentProduct } from '../data/products.js';
 import { MEDIA } from '../data/media.js';
 import { BOARDS } from '../data/recipes.js';
-import spineM from '../media/product/yndarena-board-spine-m.webp';
-import spineV from '../media/product/yndarena-board-spine-v.webp';
-import spineC from '../media/product/yndarena-board-spine-c.webp';
 import { LINKS, validAmazonUrl, IS_PREVIEW } from '../data/links.js';
 import {
   careStatus, oilPending, fmtDate, fmtShort, daysBetween, iso, fromIso, uid, DAY,
@@ -366,7 +363,6 @@ function Section({ id, n, title, lead, children, first }) {
 
 // v25.1 (owner, 2026-12-10): the test result is always in sight on Care, one card per board with its own next
 // water test, in the order to test them, so nobody has to remember which board is next. The water test decides.
-const SPINE = { m: spineM, v: spineV, c: spineC };
 export function boardSchedule(care, today) {
   const custom = usageOf(care) === 'custom';
   return boardDates(care)?.map(({ b, i, tier, next }) => ({
@@ -374,51 +370,41 @@ export function boardSchedule(care, today) {
     days: next ? daysBetween(today, next) : null, due: !!next && next <= today,
   })) || null;
 }
+// v25.2 (owner): compact. One line per board: order, name, how often, date. One short reminder line below.
+const EVERY = { frequent: '20 d', regular: '30–40 d', occasional: '45–60 d' };
 function BoardSchedule({ care, today }) {
   const nav = useNav();
   const rows = boardSchedule(care, today);
-  const retake = () => nav.push('care-test', { retake: true, t: Date.now() });
   if (!rows) {
     return (
-      <section className="pad bs" aria-labelledby="bs-h">
-        <div className="bs-empty">
-          <Art name="care-calendar" size={56} />
-          <h2 id="bs-h" className="bs-title">When to oil each board</h2>
-          <p className="small" style={{ margin: '4px 0 12px' }}>Five quick questions give each board its own water test date.</p>
-          <Button block onClick={() => nav.switchTab('care', { name: 'care-test', params: { t: Date.now() } })}>Take the board care test</Button>
-        </div>
+      <section className="pad bs">
+        <button className="bs-empty" onClick={() => nav.switchTab('care', { name: 'care-test', params: { t: Date.now() } })}>
+          <Art name="care-calendar" size={34} />
+          <span className="grow"><span className="bs-name">When to oil each board</span><span className="small">Take the 5-question test</span></span>
+          <Icon name="chevron" size={18} />
+        </button>
       </section>
     );
   }
   const active = care.status === 'active';
+  const custom = usageOf(care) === 'custom';
   return (
     <section className="pad bs" aria-labelledby="bs-h">
       <div className="row-between">
-        <h2 id="bs-h" className="bs-title">Your boards’ water tests</h2>
-        <button className="link" onClick={retake}>Retake test</button>
+        <h2 id="bs-h" className="label">Water tests</h2>
+        <button className="link small" onClick={() => nav.push('care-test', { retake: true, t: Date.now() })}>Retake</button>
       </div>
-      <p className="small bs-sub">From your test on {fmtShort(fromIso(care.test.at))}. Test them in this order, each on its own date.</p>
       <ol className="bs-list">
         {rows.map((r) => (
           <li key={r.b} className={'bs-board' + (r.due ? ' is-due' : '')} style={{ '--i': r.i }}>
             <span className="bs-n">{r.i + 1}</span>
-            <img className="bs-spine" src={SPINE[r.b]} alt="" />
-            <div className="grow">
-              <div className="bs-name">{BOARDS[r.b].name}</div>
-              <div className="small">{r.info.label} use · {r.info.hint}</div>
-            </div>
-            <div className="bs-when">
-              {!active || !r.next ? <span className="small">Starts when they’re home</span>
-                : r.due ? <><span className="bs-date">Today</span><span className="bs-in">Water test due</span></>
-                : <><span className="bs-date">{fmtShort(r.next)}</span><span className="bs-in">in {r.days} day{r.days === 1 ? '' : 's'}</span></>}
-            </div>
+            <span className="bs-name grow">{BOARDS[r.b].name}</span>
+            <span className="bs-every">{custom ? `${care.customDays} d` : EVERY[care.test.boards[r.i].tier]}</span>
+            <span className="bs-date">{!active || !r.next ? '–' : r.due ? 'Today' : fmtShort(r.next)}</span>
           </li>
         ))}
       </ol>
-      <div className="bs-note" role="note">
-        <span className="bs-drop" aria-hidden="true"><Icon name="drop" size={22} /></span>
-        <p><strong>Always do the water test first.</strong> A few drops tell you for sure if a board needs oil. And if a board looks or feels dry, oil it right away, whatever the date.</p>
-      </div>
+      <p className="bs-note"><Icon name="drop" size={14} /> Water test first. Looks dry? Oil it now.</p>
     </section>
   );
 }
@@ -544,7 +530,7 @@ function CarePlan({ params, root }) {
               <div className="round-ico is-3d"><Art name="care-calendar" size={34} /></div>
               <div>
                 <div style={{ fontSize: 16, lineHeight: 1.3 }}>Reminders</div>
-                <div className="small">Email and in-app alerts, past water tests</div>
+                <div className="small">Alerts and past tests</div>
               </div>
               <Icon name="chevron" size={18} />
             </button>
