@@ -5,7 +5,7 @@ import { fmtDate } from '../lib.js';
 import { useCelebrate } from '../celebrate.jsx';
 import { ACHIEVEMENTS, SHOWCASE } from '../achievements.js';
 import { aiAccess, PLANS } from './Assistant.jsx';
-import { kitchenName, cleanPerson, AvatarPicker, PalBlink } from '../pals.jsx';
+import { kitchenName, cleanPerson, AvatarPicker, PalArt } from '../pals.jsx';
 
 export default function Profile({ onSignOut }) {
   const nav = useNav();
@@ -17,7 +17,7 @@ export default function Profile({ onSignOut }) {
     <>
       <TopBar title="Your Home" />
       <div className="pad" style={{ textAlign: 'center', marginTop: 6 }}>
-        {user.avatar ? <div className="profile-avatar"><PalBlink size={96} /></div> : <Sprig className="sprout" style={{ height: 76 }} />}
+        {user.avatar ? <div className="profile-avatar"><PalArt size={96} happy /></div> : <Sprig className="sprout" style={{ height: 76 }} />}
         {kitchenName(user) ? <>
           <div style={{ fontFamily: 'var(--display)', fontWeight: 300, fontSize: 36, lineHeight: 1.1, marginTop: 12 }}>{kitchenName(user)}</div>
           <div className="kicker" style={{ marginTop: 6 }}>Home No. {homeNo}</div>

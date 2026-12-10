@@ -10,7 +10,7 @@ import { GatheringCard } from './Gatherings.jsx';
 import { useShared } from '../gatherings/useShared.js';
 import { host } from '../gatherings/sim.js';
 import { startInstant } from '../gatherings/model.js';
-import { PalBlink, kitchenName } from '../pals.jsx';
+import { PalArt, kitchenName } from '../pals.jsx';
 
 const MAX_GIFTS = 3;
 
@@ -24,7 +24,7 @@ export function AppHead({ onProfile }) {
       <img className="wordmark" src={WORDMARK} alt="Yndarena, turning houses into homes" />
       <button className="me-btn" onClick={onProfile} aria-label={`${label}, Home No. ${homeNo}. Open your profile`}>
         <span className="me-name">{label}</span>
-        <span className="me-ring"><span className="me-pic">{user.avatar ? <PalBlink size={34} /> : <Sprig />}</span></span>
+        <span className="me-ring"><span className="me-pic">{user.avatar ? <PalArt size={34} /> : <Sprig />}</span></span>
       </button>
     </div>
   );

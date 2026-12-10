@@ -30,21 +30,6 @@ export function PalArt({ pal, happy = false, size = 30, className = '' }) {
   return <Art name={palArtName(k, happy)} size={size} className={className} />;
 }
 
-// v23.4 (owner): the profile character blinks now and then. A closed-eyes frame shows for an instant over the
-// open-eyes one. It uses pal-<key>-blink.webp when present, else the happy frame (its eyes are closed too).
-export function PalBlink({ size = 34, className = '' }) {
-  const { user } = useStore();
-  const k = user?.avatar;
-  if (!palOf(k)) return null;
-  const closed = hasArt(`pal-${k}-blink`) ? `pal-${k}-blink` : palArtName(k, true);
-  return (
-    <span className={'pal-blink ' + className} style={{ width: size, height: size }}>
-      <Art name={palArtName(k)} size={size} />
-      <Art name={closed} size={size} className="pal-closed" />
-    </span>
-  );
-}
-
 export function AvatarPicker({ value, onChange }) {
   return (
     <div className="pal-grid" role="radiogroup" aria-label="Profile picture">

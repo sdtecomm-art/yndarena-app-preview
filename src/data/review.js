@@ -3,7 +3,6 @@
 export const REVIEW = {
   updated: '2026-11-02',
   scope: [
-    'v23.4 (2026-12-10, owner): the profile character blinks (two quick blinks about every 5 s, at the top right and in Your Home; still with reduced motion). Until the pal-*-blink images arrive the happy frame stands in for the closed eyes.',
     'v23.3 (2026-12-10, owner): the top right shows the person’s first name and a round profile picture with a ring, as on Instagram, instead of a Home No. chip. Without a first name it shows The [family] Kitchen, then Your Home. The Home number stays in Your Home. The separate hello line was removed so the name is not said twice.',
     'v23.2 (2026-12-10, owner): the six kitchen characters are the Home’s profile picture, not the assistant. The top chip shows the picture with The [family] Kitchen and No. 0045; Your Home shows it large with the kitchen name. Picked on Welcome or in Your Home. The kitchen assistant keeps its own symbol and the name the Home gives it, as before v23.',
     'v23 (2026-12-10, owner): a kitchen companion. Before the first chat each Home picks one of six 3D kitchen companions and names it; it appears in the chat and in a short hello on the Home. Welcome asks (optional) first name and family name: the Home chip reads The [family] Kitchen · No. 0045 and the hello uses the first name. Both are editable in Your Home. Companion art: the owner’s 12 pal images (neutral and happy). The board companion is suggested as Walnut.',
