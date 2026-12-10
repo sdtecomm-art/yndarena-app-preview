@@ -135,6 +135,7 @@ export default function Cook() {
           {tonight(user, today) && <section className="pad" aria-label="Tonight" style={{ margin: '18px 0' }}><div className="section-label"><span>Tonight</span></div><TonightCard r={tonight(user, today)} /></section>}
           {plan ? <WeekPlan plan={plan} people={people} /> : (
             <section className="pad cook-start">
+              {hasArt('empty-week') && <div className="cook-start-art"><Art name="empty-week" size={88} className="art-float" /><p className="small">No week planned yet.</p></div>}
               <Button block onClick={() => nav.push('cook-setup')}>Plan my week</Button>
             </section>
           )}
@@ -690,7 +691,7 @@ export function Recipe({ params }) {
           {r.ways?.length > 1 && <div className="seg-mini" role="group" aria-label="How to cook it" style={{ marginTop: 10 }}>
             {r.ways.map((w, i) => <button key={w.label} aria-pressed={way === i} className={way === i ? 'is-on' : ''} onClick={() => setWay(i)}>{w.label}</button>)}
           </div>}
-          <button className="cook-steps-btn" onClick={() => setCooking(true)}><Icon name="play" size={16} /> Cook step by step</button>
+          <button className="cook-steps-btn" onClick={() => setCooking(true)}>{hasArt('cook-steps') ? <Art name="cook-steps" size={28} className="art-steam" /> : <Icon name="play" size={16} />} Cook step by step</button>
           <ol className="step-list">{(r.ways?.[way]?.steps || r.steps).map((st) => <li key={st}><StepText text={st} words={words} /></li>)}</ol>
         </section>
 
@@ -821,7 +822,7 @@ export function Shopping({ root }) {
     <>
       {head(null)}
       <div className="pad empty-state">
-        <Art name="cook" size={72} />
+        <Art name={hasArt('empty-groceries') ? 'empty-groceries' : 'cook'} size={88} className="art-float" />
         <p className="body">Plan your week and the list builds itself, by aisle.</p>
         <Button block onClick={() => nav.switchTab('cook', { name: 'cook-setup' })}>Plan my week</Button>
       </div>

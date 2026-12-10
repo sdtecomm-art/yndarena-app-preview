@@ -28,8 +28,9 @@ export function GettingStarted({ openProfile }) {
           <svg className="gs-ring" viewBox="0 0 48 48" aria-hidden="true">
             <circle cx="24" cy="24" r={R} className="gs-ring-bg" />
             <circle cx="24" cy="24" r={R} className="gs-ring-fg" strokeDasharray={C} strokeDashoffset={C * (1 - shown / steps.length)} />
-            <text x="24" y="28.5" textAnchor="middle">{n}/{steps.length}</text>
+            {!hasArt('getting-started') && <text x="24" y="28.5" textAnchor="middle">{n}/{steps.length}</text>}
           </svg>
+          {hasArt('getting-started') && <Art name="getting-started" size={28} className="gs-art art-pop" />}
           <span className="grow">
             <span className="gs-script">Let’s get started</span>
             <span className="gs-sub">{n} of {steps.length} done</span>
@@ -59,7 +60,7 @@ export function WidgetsSoon() {
   return (
     <div className="pad section">
       <div className="row-between">
-        <div className="kicker">Home screen widgets</div>
+        <div className="kicker art-h">{hasArt('widgets-phone') && <Art name="widgets-phone" size={30} className="art-float" />}Home screen widgets</div>
         <span className="soon-chip">Coming soon</span>
       </div>
       <div className="wg-row" aria-hidden="true">

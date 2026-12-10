@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../store.jsx';
-import { Button, Icon, IconButton, Sheet, useToast } from '../ui.jsx';
+import { Button, Icon, IconButton, Sheet, useToast, Art, hasArt } from '../ui.jsx';
 import { NUTRITION } from '../data/nutrition.js';
 import { iso, fromIso, fmtShort } from '../lib.js';
 
@@ -50,7 +50,7 @@ export function NutritionCard({ id }) {
   });
   return (
     <section className="recipe-sec nut" ref={ref} aria-label="Nutrition per serving">
-      <div className="row-between"><h2 className="h2">Nutrition</h2><span className="small">Per serving</span></div>
+      <div className="row-between"><h2 className="h2 art-h">{hasArt('nutrition') && <Art name="nutrition" size={36} className={on ? 'art-pop' : 'art-wait'} />}Nutrition</h2><span className="small">Per serving</span></div>
       <div className="nut-row">
         <svg className={'nut-ring' + (on ? ' is-on' : '')} viewBox="0 0 110 110" aria-hidden="true">
           <circle cx="55" cy="55" r={R} className="nut-track" />
@@ -108,6 +108,7 @@ export function RateSheet({ open, onClose, r, date }) {
   };
   return (
     <Sheet open={open} onClose={onClose} title="How did it go?">
+      {hasArt('star-rate') && <Art name="star-rate" size={64} className="art-spin rate-art" />}
       <p className="small" style={{ marginTop: 0 }}>{r.name}</p>
       <Stars value={stars} onChange={setStars} size={36} pop />
       <label className="kicker" htmlFor="cook-note" style={{ display: 'block', marginTop: 18 }}>Notes to self</label>
@@ -132,7 +133,7 @@ export function CookedLog({ r }) {
   return (
     <section className="recipe-sec cooked-log">
       <div className="row-between">
-        <h2 className="cooked-script">Cooked</h2>
+        <h2 className="cooked-script art-h">{hasArt('cook-done') && <Art name="cook-done" size={40} className="art-pop" />}Cooked</h2>
         <button className="link" onClick={again}>{log.some((c) => c.date === day) ? 'Rate today' : 'Log again'}</button>
       </div>
       <p className="small" style={{ margin: '2px 0 8px' }}><Icon name="check" size={14} /> Cooked {log.length} {log.length === 1 ? 'time' : 'times'} · last {fmtShort(fromIso(log[0].date))}</p>
