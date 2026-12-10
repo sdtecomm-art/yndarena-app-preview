@@ -24,6 +24,7 @@ function returningUser() {
   u.welcomed = true;
   u.firstName = 'Maya';
   u.family = 'Rivera';
+  u.avatar = 'lemon';
   const start = new Date(t.getTime() - 22 * 7 * DAY);
   u.care = {
     status: 'active',

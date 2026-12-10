@@ -1,6 +1,6 @@
-// v23 (owner, 2026-12-10): each Home picks a small kitchen companion for its assistant, so the app feels like
-// theirs and not like a number. Six 3D kitchen objects in the Yndarena style. Their art goes in
-// src/assets/3d as pal-<key>.webp and pal-<key>-happy.webp; until it arrives, a close 3D symbol stands in.
+// v23.2 (owner, 2026-12-10): each Home picks a small kitchen character as its profile picture, shown with the
+// Home's name at the top of the app (as recipe apps do with an avatar), in place of a bare "Home No.".
+// The kitchen assistant keeps its own symbol and the name the Home gives it. Art: src/assets/3d/pal-<key>(-happy).webp.
 import { useStore } from './store.jsx';
 import { Art, hasArt } from './ui.jsx';
 
@@ -22,10 +22,25 @@ export function palArtName(key, happy = false) {
   return p.stand;
 }
 
-// The Home's companion, or the generic assistant symbol before one is picked.
+// The Home's profile character. Null before one is picked (callers show the sprig instead).
 export function PalArt({ pal, happy = false, size = 30, className = '' }) {
   const { user } = useStore();
-  return <Art name={palArtName(pal ?? user?.helper?.pal, happy)} size={size} className={className} />;
+  const k = pal ?? user?.avatar;
+  if (!palOf(k)) return null;
+  return <Art name={palArtName(k, happy)} size={size} className={className} />;
+}
+
+export function AvatarPicker({ value, onChange }) {
+  return (
+    <div className="pal-grid" role="radiogroup" aria-label="Profile picture">
+      {PALS.map((p) => (
+        <button key={p.key} type="button" role="radio" aria-checked={value === p.key} aria-label={p.label}
+          className={'pal-opt' + (value === p.key ? ' is-on' : '')} onClick={() => onChange(p.key)}>
+          <PalArt pal={p.key} happy={value === p.key} size={60} />
+        </button>
+      ))}
+    </div>
+  );
 }
 
 const clean = (t) => (t || '').replace(/[^\p{L} '.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);

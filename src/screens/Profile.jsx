@@ -5,7 +5,7 @@ import { fmtDate } from '../lib.js';
 import { useCelebrate } from '../celebrate.jsx';
 import { ACHIEVEMENTS, SHOWCASE } from '../achievements.js';
 import { aiAccess, PLANS } from './Assistant.jsx';
-import { kitchenName, cleanPerson } from '../pals.jsx';
+import { kitchenName, cleanPerson, AvatarPicker, PalArt } from '../pals.jsx';
 
 export default function Profile({ onSignOut }) {
   const nav = useNav();
@@ -17,10 +17,14 @@ export default function Profile({ onSignOut }) {
     <>
       <TopBar title="Your Home" />
       <div className="pad" style={{ textAlign: 'center', marginTop: 6 }}>
-        <Sprig className="sprout" style={{ height: 76 }} />
-        <div className="kicker" style={{ marginTop: 10 }}>Home No.</div>
-        <div style={{ fontFamily: 'var(--display)', fontWeight: 300, fontSize: 64, lineHeight: 1 }}>{homeNo}</div>
-        {kitchenName(user) && <div className="quote" style={{ marginTop: 8, color: 'var(--c-brown)' }}>{kitchenName(user)}</div>}
+        {user.avatar ? <div className="profile-avatar"><PalArt size={96} happy /></div> : <Sprig className="sprout" style={{ height: 76 }} />}
+        {kitchenName(user) ? <>
+          <div style={{ fontFamily: 'var(--display)', fontWeight: 300, fontSize: 36, lineHeight: 1.1, marginTop: 12 }}>{kitchenName(user)}</div>
+          <div className="kicker" style={{ marginTop: 6 }}>Home No. {homeNo}</div>
+        </> : <>
+          <div className="kicker" style={{ marginTop: 10 }}>Home No.</div>
+          <div style={{ fontFamily: 'var(--display)', fontWeight: 300, fontSize: 64, lineHeight: 1 }}>{homeNo}</div>
+        </>}
       </div>
 
       <div className="pad section">
@@ -31,6 +35,8 @@ export default function Profile({ onSignOut }) {
           <input className="input" defaultValue={user.family || ''} maxLength={20} placeholder="Family name, for The ___ Kitchen" aria-label="Family name"
             onBlur={(e) => updateUser((u) => { const v = cleanPerson(e.target.value); if (v) u.family = v; else delete u.family; })} />
         </div>
+        <p className="small" style={{ margin: '14px 0 0' }}>Your Home’s picture</p>
+        <AvatarPicker value={user.avatar} onChange={(k) => updateUser((u) => { u.avatar = k; })} />
       </div>
 
       <div className="pad section">

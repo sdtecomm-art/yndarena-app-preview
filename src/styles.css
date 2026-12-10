@@ -1378,3 +1378,8 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .home-hello .small { margin-top: 4px; }
 .home-pal { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--c-cream); display: grid; place-items: center; border: 1px solid var(--c-line); }
 .home-pal:active { transform: scale(.95); }
+.pal-opt { padding: 10px 6px; }
+.home-chip .hc-avatar { width: 30px; height: 30px; margin-left: -4px; display: grid; place-items: center; }
+.home-chip .hc-avatar .art3d { width: 30px; height: 30px; }
+.home-chip.is-named { padding-left: 8px; }
+.profile-avatar { width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; background: var(--c-cream); border: 1px solid var(--c-line); display: grid; place-items: center; }

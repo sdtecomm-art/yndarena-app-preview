@@ -3,6 +3,7 @@
 export const REVIEW = {
   updated: '2026-11-02',
   scope: [
+    'v23.2 (2026-12-10, owner): the six kitchen characters are the Home’s profile picture, not the assistant. The top chip shows the picture with The [family] Kitchen and No. 0045; Your Home shows it large with the kitchen name. Picked on Welcome or in Your Home. The kitchen assistant keeps its own symbol and the name the Home gives it, as before v23.',
     'v23 (2026-12-10, owner): a kitchen companion. Before the first chat each Home picks one of six 3D kitchen companions and names it; it appears in the chat and in a short hello on the Home. Welcome asks (optional) first name and family name: the Home chip reads The [family] Kitchen · No. 0045 and the hello uses the first name. Both are editable in Your Home. Companion art: the owner’s 12 pal images (neutral and happy). The board companion is suggested as Walnut.',
     'v22.2 (2026-12-09, owner): less on each screen, detail one tap deeper. Home: tonight or planning, one row for the boards, a gift date only when it is close. Cook has two views, Recipes and My week (tonight, plan, assistant). Care: product, water test, guides, and one row to Reminders and history.',
     'v22.1 (2026-12-09, owner): the weekly rhythm counts one meal cooked at home (any meal type), not three dinners. Milestones unchanged (2, 4, 8, 12, 26, 52 weeks); the Friday reminder comes only when nothing is cooked yet and there is a run of weeks.',

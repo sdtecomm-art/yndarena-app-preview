@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../store.jsx';
-import { cleanPerson } from '../pals.jsx';
+import { cleanPerson, AvatarPicker } from '../pals.jsx';
 import { Button, Sprig } from '../ui.jsx';
 
 const BENEFITS = [
@@ -13,7 +13,8 @@ export default function Welcome({ onDone }) {
   const { homeNo, updateUser } = useStore();
   const [first, setFirst] = useState('');
   const [family, setFamily] = useState('');
-  const done = () => { updateUser((u) => { u.welcomed = true; if (cleanPerson(first)) u.firstName = cleanPerson(first); if (cleanPerson(family)) u.family = cleanPerson(family); }); onDone?.(); };
+  const [avatar, setAvatar] = useState(null);
+  const done = () => { updateUser((u) => { u.welcomed = true; if (cleanPerson(first)) u.firstName = cleanPerson(first); if (cleanPerson(family)) u.family = cleanPerson(family); if (avatar) u.avatar = avatar; }); onDone?.(); };
   return (
     <div className="auth">
       <div className="light-window" />
@@ -36,7 +37,9 @@ export default function Welcome({ onDone }) {
           ))}
         </div>
         <div className="welcome-names">
-          <div className="kicker" style={{ marginBottom: 6 }}>Make it yours</div>
+          <div className="kicker" style={{ marginBottom: 2 }}>Make it yours</div>
+          <p className="small" style={{ margin: 0 }}>Pick your Home’s picture</p>
+          <AvatarPicker value={avatar} onChange={setAvatar} />
           <input className="input" value={first} maxLength={20} placeholder="Your first name" aria-label="Your first name" autoComplete="given-name" onChange={(e) => setFirst(e.target.value)} />
           <input className="input" value={family} maxLength={20} placeholder="Family name, for The ___ Kitchen" aria-label="Family name" autoComplete="family-name" onChange={(e) => setFamily(e.target.value)} />
           {cleanPerson(family) && <p className="small" style={{ marginTop: 6 }}>The {cleanPerson(family)} Kitchen · No. {homeNo}</p>}

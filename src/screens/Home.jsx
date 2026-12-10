@@ -11,7 +11,6 @@ import { useShared } from '../gatherings/useShared.js';
 import { host } from '../gatherings/sim.js';
 import { startInstant } from '../gatherings/model.js';
 import { PalArt, kitchenName, greeting } from '../pals.jsx';
-import { helperName } from './Assistant.jsx';
 
 const MAX_GIFTS = 3;
 
@@ -22,7 +21,7 @@ export function AppHead({ onProfile }) {
     <div className="app-head">
       <img className="wordmark" src={WORDMARK} alt="Yndarena, turning houses into homes" />
       <button className={'home-chip' + (k ? ' is-named' : '')} onClick={onProfile} aria-label={`${k ? k + ', ' : ''}Home No. ${homeNo}. Open your Home settings`}>
-        <Sprig />
+        {user.avatar ? <span className="hc-avatar"><PalArt size={30} /></span> : <Sprig />}
         {k ? <span className="hc-two"><span>{k}</span><span className="hc-no">No. {homeNo}</span></span> : <>Home No. {homeNo}</>}
       </button>
     </div>
@@ -164,21 +163,12 @@ function GatheringsBlock() {
   );
 }
 
-// v23: a short hello with the Home's companion. One line, nothing to do.
+// v23: one short hello by first name. Nothing to do.
 function HomeHello({ user }) {
-  const nav = useNav();
-  const name = helperName(user);
-  const pal = user.helper?.pal;
+  if (!user.firstName) return null;
   return (
     <section className="home-hello pad" aria-label="Hello">
-      <div>
-        <h1 className="home-hello-t">{greeting()}{user.firstName ? `, ${user.firstName}` : ''}.</h1>
-        <p className="small">{pal && name ? `${name} is here when you want to plan.` : 'Welcome home.'}</p>
-      </div>
-      <button className="home-pal" aria-label={pal && name ? `Talk to ${name}` : 'Pick your kitchen companion'}
-        onClick={() => nav.switchTab('cook', { name: 'assistant', params: { t: Date.now() } })}>
-        <PalArt size={52} happy={!!pal} />
-      </button>
+      <h1 className="home-hello-t">{greeting()}, {user.firstName}.</h1>
     </section>
   );
 }

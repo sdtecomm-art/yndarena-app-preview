@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
-import { TopBar, Button, Icon, Chip, useToast } from '../ui.jsx';
+import { TopBar, Button, Icon, Chip, useToast, Art } from '../ui.jsx';
 import { iso, fromIso, DAY, fmtDate, addMonthClamped, daysBetween } from '../lib.js';
 import { byId, familyList, RECIPES, itemKey, isDinner } from '../data/recipes.js';
 import { timeText } from '../data/explore.js';
-import { PALS, PalArt, palOf } from '../pals.jsx';
 
 // Kitchen assistant (v17, voice in v17.1): talk or type, and it plans the week from Yndarena's recipes and the family recipes.
 // It proposes; the plan changes only when the person taps "Use this plan". 15 messages a week per Home, back on
@@ -78,34 +77,22 @@ export const helperName = (user) => user?.helper?.name || null;
 const cleanName = (t) => t.replace(/[^\p{L}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
 function NameHelper({ current, onDone }) {
-  const { user, updateUser } = useStore();
-  const [pal, setPal] = useState(user.helper?.pal || null);
+  const { updateUser } = useStore();
   const [name, setName] = useState(current || '');
   const n = cleanName(name);
-  const pick = (k) => { const was = palOf(pal); setPal(k); if (!n || (was && n === was.name)) setName(palOf(k).name); };
-  const save = (v) => { const x = cleanName(v); if (!x || !pal) return; updateUser((u) => { u.helper = { ...(u.helper || {}), name: x, pal, namedAt: new Date().toISOString() }; }); onDone(x); };
+  const save = (v) => { const x = cleanName(v); if (!x) return; updateUser((u) => { u.helper = { ...(u.helper || {}), name: x, namedAt: new Date().toISOString() }; }); onDone(x); };
   return (
     <section className="ai-intro ai-name">
-      <h1 className="ai-hello">{current ? 'Your kitchen companion' : 'Pick who helps in your kitchen.'}</h1>
-      <p className="body">It plans your meals, swaps a day when plans change and keeps your list in order.</p>
-      <div className="pal-grid" role="radiogroup" aria-label="Kitchen companions">
-        {PALS.map((p) => (
-          <button key={p.key} role="radio" aria-checked={pal === p.key} className={'pal-opt' + (pal === p.key ? ' is-on' : '')} onClick={() => pick(p.key)}>
-            <PalArt pal={p.key} happy={pal === p.key} size={64} />
-            <span>{p.label}</span>
-          </button>
-        ))}
+      <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
+      <h1 className="ai-hello">{current ? 'A new name?' : 'First, name your kitchen assistant.'}</h1>
+      <p className="body">It plans your dinners, swaps a night when plans change and keeps your list in order. Call it whatever feels like home.</p>
+      <input className="input ai-name-input" value={name} maxLength={16} autoFocus placeholder="Type a name" aria-label="Your kitchen assistant's name"
+        onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save(name)} />
+      <div className="ai-starters">
+        {HELPER_SUGGESTIONS.map((x) => <Chip key={x} active={n === x} onClick={() => setName(x)}>{x}</Chip>)}
       </div>
-      {pal && <>
-        <label className="kicker" htmlFor="pal-name" style={{ display: 'block', marginTop: 18 }}>Its name</label>
-        <input id="pal-name" className="input ai-name-input" value={name} maxLength={16} placeholder="Type a name"
-          onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save(name)} />
-        <div className="ai-starters" style={{ marginTop: 0 }}>
-          {[palOf(pal).name, ...HELPER_SUGGESTIONS.filter((x) => x !== palOf(pal).name)].slice(0, 4).map((x) => <Chip key={x} active={n === x} onClick={() => setName(x)}>{x}</Chip>)}
-        </div>
-      </>}
-      <Button block disabled={!n || !pal} onClick={() => save(name)} style={{ marginTop: 18 }}>{!pal ? 'Pick one' : n ? `Say hi to ${n}` : 'Give it a name'}</Button>
-      <p className="small muted" style={{ marginTop: 10 }}>You can change both any time.</p>
+      <Button block disabled={!n} onClick={() => save(name)} style={{ marginTop: 18 }}>{n ? `Call it ${n}` : 'Pick a name'}</Button>
+      <p className="small muted" style={{ marginTop: 10 }}>You can change it any time.</p>
     </section>
   );
 }
@@ -133,7 +120,7 @@ export default function Assistant({ params = {} }) {
   const [secs, setSecs] = useState(0);
   const rec = useRef(null);
   const name = helperName(user);
-  const [naming, setNaming] = useState(!name || !user.helper?.pal);
+  const [naming, setNaming] = useState(!name);
   useEffect(() => () => { const r = rec.current; if (r) { clearInterval(r.timer); r.stream.getTracks().forEach((t) => t.stop()); } }, []);
 
   // Voice: record up to 30 s, transcribe, put the words in the box to check before sending.
@@ -224,7 +211,7 @@ export default function Assistant({ params = {} }) {
 
   return (
     <div className="ai">
-      <TopBar title={name || 'Your kitchen assistant'} right={name && !naming && access.active ? <button className="link" onClick={() => setNaming(true)}>Change</button> : null} />
+      <TopBar title={name || 'Your kitchen assistant'} right={name && !naming && access.active ? <button className="link" onClick={() => setNaming(true)}>Rename</button> : null} />
       <div className="ai-feed pad">
         {!access.active && <Plans access={access} onBack={() => nav.pop()} />}
         {access.active && naming && <NameHelper current={name} onDone={(x) => { setNaming(false); toast(name ? `${x} it is.` : `Nice to meet you. I'm ${x}.`); }} />}
@@ -233,7 +220,7 @@ export default function Assistant({ params = {} }) {
         )}
         {access.active && !naming && ai.messages.length === 0 && (
           <section className="ai-intro">
-            <span className="ai-mark" aria-hidden="true"><PalArt size={30} /></span>
+            <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
             <h1 className="ai-hello">Hi, I’m {name}. Tell me how your week looks.</h1>
             <p className="body">I plan with Yndarena’s dinners and your family recipes, and you choose what to keep. Your shopping list follows the plan.</p>
             <p className="small muted">{name} uses AI. Check allergens and labels yourself.</p>
@@ -306,7 +293,7 @@ function Plans({ access, onBack }) {
   };
   return (
     <section className="ai-plans" aria-label="Keep your kitchen assistant">
-      <span className="ai-mark" aria-hidden="true"><PalArt size={30} /></span>
+      <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={30} /></span>
       <h1 className="ai-hello">Keep your kitchen assistant.</h1>
       <p className="body">Your included year ended on {access.untilText}. Everything else stays free: your care plan, dinners, family recipes, gifts and gatherings.</p>
       <div className="ai-plan-opts" role="radiogroup" aria-label="Plans">
@@ -360,7 +347,7 @@ export function AssistantCard({ planned = false }) {
   if (!access.active) return (
     <section className="ai-card is-ended" aria-label={label}>
       <div className="ai-card-top">
-        <span className="ai-mark" aria-hidden="true"><PalArt size={28} /></span>
+        <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={28} /></span>
         <span className="eyebrow">{label}</span>
       </div>
       <h2 className="ai-card-title">Keep planning with {name || 'your kitchen assistant'}.</h2>
@@ -371,7 +358,7 @@ export function AssistantCard({ planned = false }) {
   return (
     <section className="ai-card" aria-label={label}>
       <div className="ai-card-top">
-        <span className="ai-mark" aria-hidden="true"><PalArt size={28} /></span>
+        <span className="ai-mark" aria-hidden="true"><Art name="kitchen-assistant" size={28} /></span>
         <span className="eyebrow">{label}</span>
       </div>
       <h2 className="ai-card-title">{planned ? 'Want to change something?' : 'What’s for dinner this week?'}</h2>
