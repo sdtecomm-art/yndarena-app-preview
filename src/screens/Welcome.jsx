@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useStore } from '../store.jsx';
+import { cleanPerson } from '../pals.jsx';
 import { Button, Sprig } from '../ui.jsx';
 
 const BENEFITS = [
@@ -9,6 +11,9 @@ const BENEFITS = [
 
 export default function Welcome({ onDone }) {
   const { homeNo, updateUser } = useStore();
+  const [first, setFirst] = useState('');
+  const [family, setFamily] = useState('');
+  const done = () => { updateUser((u) => { u.welcomed = true; if (cleanPerson(first)) u.firstName = cleanPerson(first); if (cleanPerson(family)) u.family = cleanPerson(family); }); onDone?.(); };
   return (
     <div className="auth">
       <div className="light-window" />
@@ -30,8 +35,15 @@ export default function Welcome({ onDone }) {
             </div>
           ))}
         </div>
+        <div className="welcome-names">
+          <div className="kicker" style={{ marginBottom: 6 }}>Make it yours</div>
+          <input className="input" value={first} maxLength={20} placeholder="Your first name" aria-label="Your first name" autoComplete="given-name" onChange={(e) => setFirst(e.target.value)} />
+          <input className="input" value={family} maxLength={20} placeholder="Family name, for The ___ Kitchen" aria-label="Family name" autoComplete="family-name" onChange={(e) => setFamily(e.target.value)} />
+          {cleanPerson(family) && <p className="small" style={{ marginTop: 6 }}>The {cleanPerson(family)} Kitchen · No. {homeNo}</p>}
+        </div>
         <div style={{ marginTop: 'auto', paddingTop: 20 }}>
-          <Button block onClick={() => { updateUser((u) => { u.welcomed = true; }); onDone?.(); }}>Explore your Home</Button>
+          <Button block onClick={done}>Explore your Home</Button>
+          <p className="small muted" style={{ marginTop: 8, textAlign: 'center' }}>Both are optional. You can add them later in Your Home.</p>
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { fmtDate } from '../lib.js';
 import { useCelebrate } from '../celebrate.jsx';
 import { ACHIEVEMENTS, SHOWCASE } from '../achievements.js';
 import { aiAccess, PLANS } from './Assistant.jsx';
+import { kitchenName, cleanPerson } from '../pals.jsx';
 
 export default function Profile({ onSignOut }) {
   const nav = useNav();
@@ -19,6 +20,17 @@ export default function Profile({ onSignOut }) {
         <Sprig className="sprout" style={{ height: 76 }} />
         <div className="kicker" style={{ marginTop: 10 }}>Home No.</div>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 300, fontSize: 64, lineHeight: 1 }}>{homeNo}</div>
+        {kitchenName(user) && <div className="quote" style={{ marginTop: 8, color: 'var(--c-brown)' }}>{kitchenName(user)}</div>}
+      </div>
+
+      <div className="pad section">
+        <Kicker>Your kitchen</Kicker>
+        <div className="welcome-names" style={{ marginTop: 6 }}>
+          <input className="input" defaultValue={user.firstName || ''} maxLength={20} placeholder="Your first name" aria-label="Your first name"
+            onBlur={(e) => updateUser((u) => { const v = cleanPerson(e.target.value); if (v) u.firstName = v; else delete u.firstName; })} />
+          <input className="input" defaultValue={user.family || ''} maxLength={20} placeholder="Family name, for The ___ Kitchen" aria-label="Family name"
+            onBlur={(e) => updateUser((u) => { const v = cleanPerson(e.target.value); if (v) u.family = v; else delete u.family; })} />
+        </div>
       </div>
 
       <div className="pad section">

@@ -22,6 +22,8 @@ function returningUser() {
   const u = emptyUser();
   const t = todayDate();
   u.welcomed = true;
+  u.firstName = 'Maya';
+  u.family = 'Rivera';
   const start = new Date(t.getTime() - 22 * 7 * DAY);
   u.care = {
     status: 'active',

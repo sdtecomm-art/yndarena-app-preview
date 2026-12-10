@@ -10,17 +10,20 @@ import { GatheringCard } from './Gatherings.jsx';
 import { useShared } from '../gatherings/useShared.js';
 import { host } from '../gatherings/sim.js';
 import { startInstant } from '../gatherings/model.js';
+import { PalArt, kitchenName, greeting } from '../pals.jsx';
+import { helperName } from './Assistant.jsx';
 
 const MAX_GIFTS = 3;
 
 export function AppHead({ onProfile }) {
-  const { homeNo } = useStore();
+  const { homeNo, user } = useStore();
+  const k = kitchenName(user);
   return (
     <div className="app-head">
       <img className="wordmark" src={WORDMARK} alt="Yndarena, turning houses into homes" />
-      <button className="home-chip" onClick={onProfile} aria-label={`Home No. ${homeNo}. Open your Home settings`}>
+      <button className={'home-chip' + (k ? ' is-named' : '')} onClick={onProfile} aria-label={`${k ? k + ', ' : ''}Home No. ${homeNo}. Open your Home settings`}>
         <Sprig />
-        Home No. {homeNo}
+        {k ? <span className="hc-two"><span>{k}</span><span className="hc-no">No. {homeNo}</span></span> : <>Home No. {homeNo}</>}
       </button>
     </div>
   );
@@ -161,6 +164,25 @@ function GatheringsBlock() {
   );
 }
 
+// v23: a short hello with the Home's companion. One line, nothing to do.
+function HomeHello({ user }) {
+  const nav = useNav();
+  const name = helperName(user);
+  const pal = user.helper?.pal;
+  return (
+    <section className="home-hello pad" aria-label="Hello">
+      <div>
+        <h1 className="home-hello-t">{greeting()}{user.firstName ? `, ${user.firstName}` : ''}.</h1>
+        <p className="small">{pal && name ? `${name} is here when you want to plan.` : 'Welcome home.'}</p>
+      </div>
+      <button className="home-pal" aria-label={pal && name ? `Talk to ${name}` : 'Pick your kitchen companion'}
+        onClick={() => nav.switchTab('cook', { name: 'assistant', params: { t: Date.now() } })}>
+        <PalArt size={52} happy={!!pal} />
+      </button>
+    </section>
+  );
+}
+
 export default function Home({ openProfile }) {
   const { user, today } = useStore();
   const nav = useNav();
@@ -168,6 +190,7 @@ export default function Home({ openProfile }) {
   return (
     <div className="home">
       <AppHead onProfile={openProfile} />
+      <HomeHello user={user} />
       {/* v22.2: tonight (or planning) first, then the boards, then a date only when it's close. The assistant lives in Cook. */}
       <CookBlock user={user} today={today} />
       <BoardsRow care={user.care} today={today} />

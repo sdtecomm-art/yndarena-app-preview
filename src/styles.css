@@ -1361,3 +1361,20 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .cook-tabs button.is-on { background: var(--c-cream); color: var(--c-black); box-shadow: 0 1px 4px rgba(31,27,38,.1); }
 .cook .discover { margin-top: 16px; }
 .reminder-card.home-row.is-hot .round-ico { background: rgba(172,162,189,.25); border-color: rgba(172,162,189,.6); }
+
+/* v23: kitchen companion, named kitchen, hello */
+.pal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.pal-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 16px; border: 1px solid var(--c-line); background: #fff; font: 500 13px/1.2 var(--sans); color: var(--c-black); transition: transform .15s, border-color .15s, background .15s; }
+.pal-opt .art3d { transition: transform .25s; }
+.pal-opt.is-on { border-color: var(--c-black); background: var(--c-cream); }
+.pal-opt.is-on .art3d { transform: scale(1.08) translateY(-2px); }
+.pal-opt:active { transform: scale(.97); }
+.welcome-names { margin-top: 22px; display: grid; gap: 8px; }
+.home-chip.is-named { height: auto; min-height: 34px; padding: 5px 12px 5px 10px; }
+.hc-two { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+.hc-two .hc-no { font-size: 11px; color: var(--c-brown); letter-spacing: .04em; }
+.home-hello { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.home-hello-t { font-family: var(--display); font-weight: 300; font-size: 28px; line-height: 1.15; margin: 0; }
+.home-hello .small { margin-top: 4px; }
+.home-pal { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--c-cream); display: grid; place-items: center; border: 1px solid var(--c-line); }
+.home-pal:active { transform: scale(.95); }
