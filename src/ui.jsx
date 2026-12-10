@@ -333,10 +333,10 @@ export async function readPhoto(file) {
   return c.toDataURL('image/jpeg', 0.72);
 }
 
-export function Empty({ title, children, action }) {
+export function Empty({ title, children, action, art }) {
   return (
     <div className="empty">
-      <Sprig className="empty-sprig" />
+      {art && hasArt(art) ? <Art name={art} size={88} className="empty-art" /> : <Sprig className="empty-sprig" />}
       <h4>{title}</h4>
       <p>{children}</p>
       {action}

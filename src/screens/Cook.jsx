@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { useNav } from '../nav.jsx';
 import { TopBar, Button, Icon, Chip, useToast, DemoNote, PhotoSlot, ConfirmTap, Sheet, Art, OffTabLink, IconButton, hasArt } from '../ui.jsx';
@@ -13,6 +13,7 @@ import spineM from '../media/product/yndarena-board-spine-m.webp';
 import spineV from '../media/product/yndarena-board-spine-v.webp';
 import spineC from '../media/product/yndarena-board-spine-c.webp';
 
+import { NutritionCard, CookedLog, RateSheet, AddIngredientsSheet, CookMode } from './RecipeExtras.jsx';
 import { DIMS, DIM, POPULAR, LEGACY, matchSel, selCount, optLabel, timeText, MEALS, mealLabel } from '../data/explore.js';
 
 // Each board shown by its own engraved spine, cut from the set's product reference (owner, 2026-11-10).
@@ -40,7 +41,7 @@ export function tonight(user, today) {
   const d = p?.days?.find((x) => x.date === iso(today) && x.id);
   return d ? byId(d.id) : null;
 }
-function activePlan(user, today) {
+export function activePlan(user, today) {
   const p = cookOf(user).plan;
   if (!p?.days?.length) return null;
   const last = p.days[p.days.length - 1].date;
@@ -71,12 +72,20 @@ export function SaveButton({ id, label, className = '' }) {
 }
 
 // A dinner as a card: photo, name, time, save. Used by Discover and All dinners.
+// v25: a dinner already cooked shows a small stamp with the times and the stars given, as in recipe apps.
 function RecipeCard({ r, people }) {
   const nav = useNav();
+  const { user } = useStore();
+  const log = (cookOf(user).cooked || []).filter((c) => c.id === r.id);
+  const rated = log.filter((c) => c.stars);
+  const avg = rated.length ? Math.round(rated.reduce((a, c) => a + c.stars, 0) / rated.length) : 0;
   return (
     <div className="rc">
-      <button className="rc-open" onClick={() => nav.push('recipe', { id: r.id, people })} aria-label={r.name}>
-        {r.photo ? <img className="rc-img" src={r.photo} alt="" /> : <PhotoSlot small shot={`${r.name}, plated at home.`} ratio="1 / 1" className="rc-img" />}
+      <button className="rc-open" onClick={() => nav.push('recipe', { id: r.id, people })} aria-label={r.name + (log.length ? `, cooked ${log.length} times` : '')}>
+        <span className="rc-imgwrap">
+          {r.photo ? <img className="rc-img" src={r.photo} alt="" /> : <PhotoSlot small shot={`${r.name}, plated at home.`} ratio="1 / 1" className="rc-img" />}
+          {log.length > 0 && <span className="rc-cooked" aria-hidden="true"><Icon name="check" size={12} stroke={2.4} />{log.length > 1 ? `Cooked ${log.length}×` : 'Cooked'}{avg > 0 && <span className="rc-stars">{'★'.repeat(avg)}</span>}</span>}
+        </span>
         <span className="rc-t">{r.name}</span>
         <span className="rc-s">{r.family ? 'Family recipe' : timeText(r)}{r.by ? ` · ${r.by.handle}` : ''}</span>
       </button>
@@ -566,6 +575,7 @@ export function CookSetup() {
 export function CookedButton({ r }) {
   const { user, updateUser, today } = useStore();
   const toast = useToast();
+  const [rate, setRate] = useState(false);
   const day = iso(today);
   const done = cookedOn(user, day, r.id);
   const toggle = () => {
@@ -577,12 +587,19 @@ export function CookedButton({ r }) {
     });
     if (done) { toast('Unmarked.'); return; }
     const count = before.count + 1, goal = before.goal;
-    if (count === goal) return; // the week and its milestones get a celebration, not a toast
-    toast(`${count} cooked this week.`);
+    // The week and its milestones get a celebration; the rating opens once it closes.
+    if (count === goal) { window.addEventListener('celebrations-done', () => setRate(true), { once: true }); return; }
+    // v25: like a cooking journal, a quick rating and a note right after cooking (both optional).
+    setRate(true);
   };
-  return done
-    ? <Button block variant="ghost" icon="check" onClick={toggle}>Cooked today</Button>
-    : <Button block onClick={toggle}>Cooked it</Button>;
+  return (
+    <>
+      {done
+        ? <Button block variant="ghost" icon="check" onClick={toggle}>Cooked today</Button>
+        : <Button block onClick={toggle}>Cooked it</Button>}
+      <RateSheet open={rate} onClose={() => setRate(false)} r={r} date={day} />
+    </>
+  );
 }
 
 // Words in a step that name an ingredient get the ingredient color, so the eye finds them while cooking (v21).
@@ -613,6 +630,8 @@ export function Recipe({ params }) {
   const r = byId(params.id);
   const [people, setPeople] = useState(params.people || r?.servings || 4);
   const [way, setWay] = useState(0);
+  const [cooking, setCooking] = useState(false);
+  const [adding, setAdding] = useState(false);
   if (r?.family) return <FamilyView r={r} spines={SPINE} Cooked={CookedButton} />;
   if (!r) return <><TopBar title="Recipe" /><p className="pad">This recipe is no longer in the app.</p></>;
   const scale = people / r.servings;
@@ -622,7 +641,7 @@ export function Recipe({ params }) {
     <>
       <TopBar title="Recipe" right={<SaveButton id={r.id} />} />
       <article className="pad recipe has-dock">
-        {r.photo ? <img className="recipe-photo" src={r.photo} alt={r.name} /> : <PhotoSlot shot={`${r.name}, plated at home, with the board it was prepped on.`} ratio="4 / 3" />}
+        {r.photo ? <HeroPhoto src={r.photo} alt={r.name} /> : <PhotoSlot shot={`${r.name}, plated at home, with the board it was prepped on.`} ratio="4 / 3" />}
         <div className="eyebrow" style={{ marginTop: 16 }}>{(r.meal || ['dinner']).map(mealLabel).join(' · ')} · {timeText(r)}</div>
         <h1 className="display-m" style={{ marginTop: 6 }}>{r.name}</h1>
         <Byline r={r} />
@@ -639,7 +658,7 @@ export function Recipe({ params }) {
         </div>
 
         <section className="recipe-sec">
-          <h2 className="h2">Ingredients</h2>
+          <div className="row-between"><h2 className="h2">Ingredients</h2><button className="link" onClick={() => setAdding(true)}><Icon name="plus" size={14} /> Add to Groceries</button></div>
           {/* v22: ingredients in groups when the recipe has them ("For the sauce"), as cooks write them. */}
           {[...new Set(r.ing.map((x) => x[5] || ''))].map((grp) => (
             <div key={grp || 'main'}>
@@ -671,13 +690,19 @@ export function Recipe({ params }) {
           {r.ways?.length > 1 && <div className="seg-mini" role="group" aria-label="How to cook it" style={{ marginTop: 10 }}>
             {r.ways.map((w, i) => <button key={w.label} aria-pressed={way === i} className={way === i ? 'is-on' : ''} onClick={() => setWay(i)}>{w.label}</button>)}
           </div>}
+          <button className="cook-steps-btn" onClick={() => setCooking(true)}><Icon name="play" size={16} /> Cook step by step</button>
           <ol className="step-list">{(r.ways?.[way]?.steps || r.steps).map((st) => <li key={st}><StepText text={st} words={words} /></li>)}</ol>
         </section>
+
+        <NutritionCard id={r.id} />
+        <CookedLog r={r} />
 
         {r.safe && <section className="recipe-sec recipe-safe"><p className="small"><Icon name="info" size={14} /> {SAFE[r.safe]}</p></section>}
         <OffTabLink kind="gathering" style={{ marginTop: 22 }} title="Making this for friends?" sub="Plan it as a gathering and share who brings what" />
       </article>
       <div className="recipe-dock"><div className="grow"><CookedButton r={r} /></div><AddToWeek r={r} /></div>
+      <CookMode open={cooking} onClose={() => setCooking(false)} r={r} steps={r.ways?.[way]?.steps || r.steps} renderStep={(st) => <StepText text={st} words={words} />} />
+      <AddIngredientsSheet open={adding} onClose={() => setAdding(false)} r={r} lines={r.ing.map((x) => { const n = Math.round(x[0] * scale * 100) / 100; return [qtyText(n), unitText(n, x[1]), x[2]].filter(Boolean).join(' '); })} />
     </>
   );
 }
@@ -911,6 +936,27 @@ function ShopRow({ i, done, onToggle, onRemove }) {
       {onRemove && <button className="shop-x" onClick={onRemove} aria-label={`Remove ${i.name || itemLine(i)} from the list`}><Icon name="close" size={16} /></button>}
     </div>
   );
+}
+
+// v25: the recipe photo drifts and grows a little as the page scrolls (parallax), as in ReciMe.
+function HeroPhoto({ src, alt }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const img = ref.current?.firstChild;
+    if (!img || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let el = ref.current.parentElement;
+    while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+    const box = el || window;
+    let raf = 0;
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const y = Math.min(400, Math.max(0, el ? el.scrollTop : window.scrollY));
+      img.style.transform = `translate3d(0, ${y * 0.28}px, 0) scale(${1 + y / 1400})`;
+    }); };
+    box.addEventListener('scroll', on, { passive: true });
+    on();
+    return () => { box.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, [src]);
+  return <div className="recipe-hero" ref={ref}><img className="recipe-photo" src={src} alt={alt} /></div>;
 }
 
 // ---------- Prep ahead ----------

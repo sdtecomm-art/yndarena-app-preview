@@ -11,6 +11,7 @@ import { useShared } from '../gatherings/useShared.js';
 import { host } from '../gatherings/sim.js';
 import { startInstant } from '../gatherings/model.js';
 import { PalArt, kitchenName } from '../pals.jsx';
+import { GettingStarted } from './HomeExtras.jsx';
 
 const MAX_GIFTS = 3;
 
@@ -172,6 +173,7 @@ export default function Home({ openProfile }) {
   return (
     <div className="home">
       <AppHead onProfile={openProfile} />
+      <GettingStarted openProfile={openProfile} />
       {/* v22.2: tonight (or planning) first, then the boards, then a date only when it's close. The assistant lives in Cook. */}
       <CookBlock user={user} today={today} />
       <BoardsRow care={user.care} today={today} />

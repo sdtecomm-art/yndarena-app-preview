@@ -5,6 +5,7 @@ import { fmtDate } from '../lib.js';
 import { useCelebrate } from '../celebrate.jsx';
 import { ACHIEVEMENTS, SHOWCASE } from '../achievements.js';
 import { aiAccess, PLANS } from './Assistant.jsx';
+import { WidgetsSoon } from './HomeExtras.jsx';
 import { kitchenName, cleanPerson, AvatarPicker, PalArt } from '../pals.jsx';
 
 export default function Profile({ onSignOut }) {
@@ -38,6 +39,8 @@ export default function Profile({ onSignOut }) {
         <p className="small" style={{ margin: '14px 0 0' }}>Your Home’s picture</p>
         <AvatarPicker value={user.avatar} onChange={(k) => updateUser((u) => { u.avatar = k; })} />
       </div>
+
+      <WidgetsSoon />
 
       <div className="pad section">
         <Kicker>Account</Kicker>

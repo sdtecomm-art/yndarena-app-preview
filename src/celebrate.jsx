@@ -46,6 +46,9 @@ export function CelebrationProvider({ children, sound = true, onSound }) {
   const [queue, setQueue] = useState([]);
   const celebrate = useCallback((item) => setQueue((q) => [...q, item]), []);
   const current = queue[0];
+  // v25: tells whoever waits (the cooked rating) that the last celebration closed.
+  const had = useRef(false);
+  useEffect(() => { if (queue.length) had.current = true; else if (had.current) { had.current = false; window.dispatchEvent(new Event('celebrations-done')); } }, [queue.length]);
   return (
     <Ctx.Provider value={{ celebrate }}>
       {children}
