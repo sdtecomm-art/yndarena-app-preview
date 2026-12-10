@@ -5,7 +5,8 @@ import { Icon, Art, hasArt } from '../ui.jsx';
 import { activePlan, cookOf, showCookWeek } from './Cook.jsx';
 
 // v25 (owner, 2026-12-10): a "Get started" checklist on Home, as in ReciMe's "Let's get cooking", with a progress ring.
-// It folds open and closed, crosses items out as they get done and goes away once all four are done.
+// It folds open and closed and crosses items out as they get done. v26.3 (owner): no Hide. When all four are done it
+// says so, and only then can it be closed for good.
 export function GettingStarted({ openProfile }) {
   const { user, today, updateUser } = useStore();
   const nav = useNav();
@@ -16,10 +17,11 @@ export function GettingStarted({ openProfile }) {
     { k: 'cook', t: 'Cook your first meal', done: (cookOf(user).cooked || []).length > 0, go: () => nav.switchTab('cook') },
   ];
   const n = steps.filter((s) => s.done).length;
-  const [open, setOpen] = useState(n < 2);
+  const [open, setOpen] = useState(n < 2 || n === steps.length);
   const [shown, setShown] = useState(0);
   useEffect(() => { const t = setTimeout(() => setShown(n), 60); return () => clearTimeout(t); }, [n]);
-  if (user.startedHidden || n === steps.length) return null;
+  const all = n === steps.length;
+  if (user.startedClosed) return null;
   const R = 20, C = 2 * Math.PI * R;
   return (
     <section className="pad gs">
@@ -32,8 +34,8 @@ export function GettingStarted({ openProfile }) {
           </svg>
           {hasArt('getting-started') && <Art name="getting-started" size={28} className="gs-art art-pop" />}
           <span className="grow">
-            <span className="gs-script">Let’s get started</span>
-            <span className="gs-sub">{n} of {steps.length} done</span>
+            <span className="gs-script">{all ? 'You’re all set' : 'Let’s get started'}</span>
+            <span className="gs-sub">{all ? 'All tasks complete' : `${n} of ${steps.length} done`}</span>
           </span>
           <Icon name="chevron" size={18} className={'gs-chev' + (open ? ' is-open' : '')} />
         </button>
@@ -46,7 +48,7 @@ export function GettingStarted({ openProfile }) {
                 {!s.done && <Icon name="chevron" size={16} />}
               </button>
             ))}
-            <button className="link gs-hide" onClick={() => updateUser((u) => { u.startedHidden = true; })}>Hide this</button>
+            {all && <button className="link gs-hide" onClick={() => updateUser((u) => { u.startedClosed = true; })}>Done, remove this</button>}
           </div>
         </div>
       </div>

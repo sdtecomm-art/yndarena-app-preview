@@ -1257,7 +1257,7 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .tonight { display: grid; gap: 10px; }
 .tonight-main { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--c-line); border-radius: 18px; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .tonight-t { display: block; font-size: 16.5px; line-height: 1.3; margin-bottom: 2px; }
-.tonight-alt { display: flex; gap: 8px; }
+.tonight-alt { display: flex; gap: 8px; margin-top: 12px; }
 .tonight-alt .btn { min-width: 0; }
 
 /* v21 (2026-12-09): Care products, small Gifts and Gatherings links, saves, discover */
