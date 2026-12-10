@@ -3,7 +3,11 @@ import { useStore } from '../store.jsx';
 import { TopBar, Button, Kicker, Icon, DemoNote, Sprig, useToast, ConfirmTap } from '../ui.jsx';
 import { fmtDate } from '../lib.js';
 import { useCelebrate } from '../celebrate.jsx';
-import { ACHIEVEMENTS, SHOWCASE } from '../achievements.js';
+import { ACHIEVEMENTS, achievementOf } from '../achievements.js';
+import { RECIPES } from '../data/recipes.js';
+
+// Every celebration in the app, grouped as the achievements file lists them. The recipe one uses a sample dish.
+const CEL_KEYS = Object.keys(ACHIEVEMENTS).map((k) => (k === 'recipe' ? 'recipe:' + RECIPES[0].id : k));
 import { aiAccess, PLANS } from './Assistant.jsx';
 import { WidgetsSoon } from './HomeExtras.jsx';
 import { kitchenName, cleanPerson, AvatarPicker, PalArt } from '../pals.jsx';
@@ -71,10 +75,20 @@ export default function Profile({ onSignOut }) {
           <div className="grow"><div>Review panel</div><div className="sub">What is real, simulated and pending in this preview</div></div>
           <Icon name="chevron" size={18} />
         </button>
-        <button className="list-row" onClick={() => SHOWCASE.forEach((k) => celebrate({ key: k + Date.now(), ...ACHIEVEMENTS[k] }))}>
-          <div className="grow"><div>See the celebrations</div><div className="sub">Plays each achievement, one after another</div></div>
-          <Icon name="star" size={18} />
-        </button>
+        {/* v26.1 (owner): every celebration, one tap each, for the owner's review. Removed before the native app. */}
+        <details className="cel-review">
+          <summary className="list-row">
+            <div className="grow"><div>All celebrations</div><div className="sub">Owner review only · {CEL_KEYS.length} moments · removed before the native app</div></div>
+            <Icon name="star" size={18} />
+          </summary>
+          <button className="link cel-review-all" onClick={() => CEL_KEYS.forEach((k) => celebrate({ key: k + Date.now(), ...achievementOf(k) }))}>Play all, one after another</button>
+          {CEL_KEYS.map((k) => { const a = achievementOf(k); return (
+            <button key={k} className="list-row cel-review-row" onClick={() => celebrate({ key: k + Date.now(), ...a })}>
+              <div className="grow"><div>{a.title}</div><div className="sub">{a.group} · {a.tier === 'grand' ? 'Grand' : a.tier === 'big' ? 'Big' : 'Small'}{k.startsWith('recipe:') ? ' · each recipe, first time' : ''}</div></div>
+              <Icon name="play" size={16} />
+            </button>
+          ); })}
+        </details>
         <div className="card card-pad" style={{ marginTop: 10 }}>
           <div className="small">Preview date: <strong style={{ fontWeight: 500, color: 'var(--c-black)' }}>{fmtDate(today, true)}</strong>{offset ? ` (${offset > 0 ? '+' : ''}${offset} days)` : ''}</div>
           <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>

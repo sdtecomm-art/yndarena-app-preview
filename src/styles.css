@@ -1598,3 +1598,9 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 @keyframes celFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes celRise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cel-flood { clip-path: none; animation: none; } .cel-script span { clip-path: none; animation: none; } .cel *, .cel-actions { animation-duration: .01s !important; animation-delay: 0s !important; } }
+
+/* v26.1 owner review: all celebrations */
+.cel-review > summary { list-style: none; cursor: pointer; }
+.cel-review > summary::-webkit-details-marker { display: none; }
+.cel-review-all { display: block; margin: 6px 0 4px; font-size: 14px; }
+.cel-review-row { padding-left: 12px; }
