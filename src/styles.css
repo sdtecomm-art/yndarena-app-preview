@@ -1535,7 +1535,7 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 /* v25.2 Care: each board's water test, compact */
 .bs { margin-top: 12px; }
 .bs .label { margin: 0; }
-.bs-list { list-style: none; margin: 6px 0 14px; padding: 0; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-bone); overflow: hidden; }
+.bs-list { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-bone); overflow: hidden; }
 .bs-board { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 15px; animation: rise .4s ease both; animation-delay: calc(var(--i) * 60ms); }
 .bs-board + .bs-board { border-top: 1px solid var(--c-line); }
 .bs-n { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c-violet); color: #fff; font: 600 11px var(--sans); }
@@ -1545,8 +1545,12 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .bs-board.is-due .bs-date { color: var(--c-violet); }
 .bs-note { display: flex; align-items: center; gap: 6px; margin: 6px 2px 14px; font-size: 12.5px; color: var(--ink-2); }
 .bs-note .icon { color: var(--c-violet); flex: none; }
-.bs-empty { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--c-line); background: var(--c-bone); text-align: left; color: inherit; cursor: pointer; }
-.bs-empty .small { display: block; }
+.bs { margin-bottom: 22px; }
+.bs-empty { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border-radius: 18px; border: 0; background: linear-gradient(135deg, #6a4aa2, var(--c-violet) 60%, var(--c-violet-dark)); color: #fff; text-align: left; cursor: pointer; box-shadow: 0 10px 24px rgba(71, 46, 115, .28); }
+.bs-empty .bs-name { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+.bs-empty .small { display: block; color: rgba(255, 255, 255, .82); margin-top: 3px; }
+.bs-empty .icon { color: #fff; }
+.bs-empty .bs-art { flex: none; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: grid; place-items: center; }
 @media (prefers-reduced-motion: reduce) { .bs-board { animation: none; } }
 
 /* v25.3 3D symbols in motion */

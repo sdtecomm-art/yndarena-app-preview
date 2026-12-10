@@ -379,7 +379,7 @@ function BoardSchedule({ care, today }) {
     return (
       <section className="pad bs">
         <button className="bs-empty" onClick={() => nav.switchTab('care', { name: 'care-test', params: { t: Date.now() } })}>
-          <Art name="care-calendar" size={34} />
+          <span className="bs-art"><Art name="care-calendar" size={38} /></span>
           <span className="grow"><span className="bs-name">When to oil each board</span><span className="small">Take the 5-question test</span></span>
           <Icon name="chevron" size={18} />
         </button>
