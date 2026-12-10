@@ -4,10 +4,11 @@ import { useStore } from '../store.jsx';
 import { TopBar, Button, Kicker, Icon, Sheet, DemoNote, Sprig, Chip, Empty, useToast, PhotoSlot, Art, OffTabLink } from '../ui.jsx';
 import { PRODUCTS, productsOf, currentProduct } from '../data/products.js';
 import { MEDIA } from '../data/media.js';
+import { BOARDS } from '../data/recipes.js';
 import { LINKS, validAmazonUrl, IS_PREVIEW } from '../data/links.js';
 import {
   careStatus, oilPending, fmtDate, fmtShort, daysBetween, iso, fromIso, uid, DAY,
-  OCCASION_TYPES, giftInfo, giftWho, whenText, giftChannels, giftChannelText, MONTHS, MONTHS_SHORT, CARE_USAGE, usageOf, addUsageInterval,
+  OCCASION_TYPES, giftInfo, giftWho, whenText, giftChannels, giftChannelText, MONTHS, MONTHS_SHORT, usageOf, usageLine, addUsageInterval,
 } from '../lib.js';
 
 const MAX_GIFTS = 3;
@@ -83,7 +84,8 @@ export function useCareActions() {
   const toast = useToast();
   const { user, updateUser, today } = useStore();
   return (go) => {
-    if (go === 'start') { updateUser((u) => { u.care.status = 'active'; u.care.startedAt = iso(today); }); toast('Your plan starts today.'); return; }
+    // v24: the plan starts at the end of the care rhythm test.
+    if (go === 'start') { nav.switchTab('care', { name: 'care-test', params: { t: Date.now() } }); return; }
     if (go === 'oiled') {
       const p = oilPending(user.care);
       updateUser((u) => { const c = u.care.checks.find((x) => x.at === p.at && x.n === p.n); if (c) { c.oiled = true; c.oiledAt = iso(today); } });
@@ -360,51 +362,37 @@ function Section({ id, n, title, lead, children, first }) {
 
 // After a water test: the current reminder setting, and a quick way to change it. Changing it never edits a result.
 function ReminderQuick() {
-  const { user, updateUser } = useStore();
-  const [open, setOpen] = useState(false);
-  const usage = usageOf(user.care);
+  const nav = useNav();
+  const { user } = useStore();
   return (
     <div className="rq">
       <div className="rq-row">
         <div className="grow">
           <div className="rq-k">Water test reminders</div>
-          <div className="rq-v">{CARE_USAGE[usage].label} use · {CARE_USAGE[usage].hint}</div>
+          <div className="rq-v">{usageLine(user.care)}</div>
         </div>
-        <button className="link" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Close' : 'Change'}</button>
+        <button className="link" onClick={() => nav.push('care-test', { retake: true, t: Date.now() })}>Retake test</button>
       </div>
-      {open && (
-        <div className="rp-options" role="radiogroup" aria-label="How often you use your boards" style={{ marginTop: 10 }}>
-          {Object.entries(CARE_USAGE).map(([k, u]) => (
-            <button key={k} role="radio" aria-checked={usage === k} className={'rp-option' + (usage === k ? ' is-on' : '')} onClick={() => updateUser((x) => { x.care.usage = k; })}>
-              <span className="rp-radio" aria-hidden="true" />
-              <span className="rp-l">{u.label} use</span>
-              <span className="rp-h">{u.hint.replace(/^about /, 'About ')}</span>
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
 
 // How often we remind: part of the plan itself, next to the next check and the channels. No FAQ.
 function ReminderPlan({ care, today }) {
+  const nav = useNav();
   const { updateUser } = useStore();
-  const usage = usageOf(care);
   const active = care.status === 'active';
   const cs = active ? careStatus(care, today) : null;
   const on = care.prefs.email || care.prefs.app;
   return (
     <section className="reminder-plan" aria-labelledby="remind-h">
-      <h2 id="remind-h" className="rp-title">How often you use your boards</h2>
-      <div className="rp-options" role="radiogroup" aria-label="How often you use your boards">
-        {Object.entries(CARE_USAGE).map(([k, u]) => (
-          <button key={k} role="radio" aria-checked={usage === k} className={'rp-option' + (usage === k ? ' is-on' : '')} onClick={() => updateUser((x) => { x.care.usage = k; })}>
-            <span className="rp-radio" aria-hidden="true" />
-            <span className="rp-l">{u.label} use</span>
-            <span className="rp-h">{u.hint.replace(/^about /, 'About ')}</span>
-          </button>
-        ))}
+      <h2 id="remind-h" className="rp-title">Your board care rhythm</h2>
+      <div className="rp-rhythm">
+        <div className="grow">
+          <div>{usageLine(care)}</div>
+          {care.test?.boards?.length > 0 && <div className="small">Test order: {care.test.boards.map((x) => BOARDS[x.b].name).join(', ')}</div>}
+        </div>
+        <button className="link" onClick={() => nav.push('care-test', { retake: true, t: Date.now() })}>{care.test ? 'Retake test' : 'Take the test'}</button>
       </div>
       <div className="rp-next">
         <Icon name="bell" size={16} />
@@ -499,7 +487,7 @@ function CarePlan({ params, root }) {
               <div className="round-ico is-3d"><Art name="care-calendar" size={34} /></div>
               <div>
                 <div style={{ fontSize: 16, lineHeight: 1.3 }}>Reminders and history</div>
-                <div className="small">{CARE_USAGE[usageOf(care)].label} use · {CARE_USAGE[usageOf(care)].hint}</div>
+                <div className="small">{usageLine(care)}</div>
               </div>
               <Icon name="chevron" size={18} />
             </button>
@@ -521,7 +509,7 @@ function CarePlan({ params, root }) {
             <div className="timeline" style={{ marginTop: 12 }}>
               <div className="tl-item is-now">
                 <div className="row-between"><span style={{ fontSize: 16 }}>Next water test</span><span className="small">{fmtDate(cs.next, cs.next.getUTCFullYear() !== today.getUTCFullYear())}</span></div>
-                <div className="small">{cs.due ? 'Due now' : `${CARE_USAGE[cs.usage].label} use · ${CARE_USAGE[cs.usage].hint}`}</div>
+                <div className="small">{cs.due ? 'Due now' : usageLine(care)}</div>
               </div>
               {history.map((c, i) => (
                 <div key={c.at + i} className="tl-item is-done">
@@ -622,7 +610,7 @@ export function WaterTest({ params = {} }) {
   };
   const choose = (res) => { log(res); setStep(res); };
   // After a check, the next one counts from today.
-  const nextDate = active ? fmtDate(addUsageInterval(today, usageOf(user.care))) : null;
+  const nextDate = active ? fmtDate(addUsageInterval(today, usageOf(user.care), user.care)) : null;
 
 
   const order = ['drops', 'watch', 'result'];

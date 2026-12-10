@@ -29,7 +29,13 @@ export const CARE_USAGE = {
   regular: { label: 'Regular', hint: 'about every 30 to 40 days', months: 1 },
   occasional: { label: 'Occasional', hint: 'about every 45 to 60 days', days: 45 },
 };
-export const usageOf = (care) => (CARE_USAGE[care?.usage] ? care.usage : 'regular');
+// v24 (owner): the Home can also set its own number of days instead of the test result.
+export const usageOf = (care) => (care?.usage === 'custom' && care.customDays ? 'custom' : CARE_USAGE[care?.usage] ? care.usage : 'regular');
+export const usageInfo = (care) => {
+  const u = usageOf(care);
+  return u === 'custom' ? { label: 'Your own', hint: `every ${care.customDays} days`, days: care.customDays } : CARE_USAGE[u];
+};
+export const usageLine = (care) => { const u = usageInfo(care); return usageOf(care) === 'custom' ? `A water test ${u.hint}` : `${u.label} use · ${u.hint}`; };
 
 // Adds one calendar month and keeps the last day of a short month (Jan 31 -> Feb 28 or 29).
 export function addMonthClamped(d, n = 1) {
@@ -37,8 +43,8 @@ export function addMonthClamped(d, n = 1) {
   const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return new Date(Date.UTC(y, m, Math.min(day, last)));
 }
-export function addUsageInterval(d, usage) {
-  const u = CARE_USAGE[usage] || CARE_USAGE.regular;
+export function addUsageInterval(d, usage, care) {
+  const u = usage === 'custom' && care?.customDays ? { days: care.customDays } : CARE_USAGE[usage] || CARE_USAGE.regular;
   return u.months ? addMonthClamped(d, u.months) : new Date(d.getTime() + u.days * DAY);
 }
 
@@ -58,7 +64,7 @@ export function careReference(care) {
 export function careStatus(care, today) {
   const usage = usageOf(care);
   const { ref, kind } = careReference(care);
-  const next = ref ? addUsageInterval(ref, usage) : null;
+  const next = ref ? addUsageInterval(ref, usage, care) : null;
   const recorded = (care.checks || []).length;
   // A date in the past means one check is due now: never a pile of missed reminders.
   const due = !!next && next <= today;
