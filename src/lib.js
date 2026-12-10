@@ -61,10 +61,25 @@ export function careReference(care) {
   return { ref, kind };
 }
 
+// v25.1 (owner): each board keeps its own date from the test ranking. A water test or oiling counts for a board when
+// it names that board, or names none (it was for the whole set). Returns null before the test is taken.
+export function boardDates(care) {
+  const t = care?.test;
+  if (!t?.boards?.length) return null;
+  const custom = usageOf(care) === 'custom';
+  return t.boards.map(({ b, tier }, i) => {
+    const { ref, kind } = careReference({ ...care, checks: (care.checks || []).filter((c) => !c.boards || c.boards.includes(b)) });
+    return { b, i, tier, ref, kind, next: ref ? addUsageInterval(ref, custom ? 'custom' : tier, care) : null };
+  });
+}
+
 export function careStatus(care, today) {
   const usage = usageOf(care);
-  const { ref, kind } = careReference(care);
-  const next = ref ? addUsageInterval(ref, usage, care) : null;
+  let { ref, kind } = careReference(care);
+  let next = ref ? addUsageInterval(ref, usage, care) : null;
+  // With the test taken, the reminder is the earliest board.
+  const bd = boardDates(care)?.filter((x) => x.next).sort((a, b) => a.next - b.next)[0];
+  if (bd) ({ ref, kind, next } = bd);
   const recorded = (care.checks || []).length;
   // A date in the past means one check is due now: never a pile of missed reminders.
   const due = !!next && next <= today;
