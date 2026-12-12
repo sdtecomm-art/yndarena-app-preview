@@ -3,6 +3,7 @@
 export const REVIEW = {
   updated: '2026-11-02',
   scope: [
+    'v26.4 (2026-12-12, owner): the first meal celebration reads Beautifully done (was Well done, chef, too close to ReciMe).',
     'v26.3 (2026-12-10, owner): Let’s get started has no Hide (Homes that hid it see it again). With all four done it reads You’re all set · All tasks complete, and only then offers Done, remove this. More space between Plan my week and Quick dinner / Use what I have.',
     'v26.2 (2026-12-10, owner): warm sounds, made in the app (no files): kitchen moments a rosewood marimba (grand adds a soft chord), board care a knock on wood and a water drop, family recipes a kalimba, gift dates a music box, gatherings two glasses and the marimba. All through a soft filter and a small room. Care: the board care test card stands out (violet) and sits apart from the Water test card.',
     'v26.1 (2026-12-10, owner): Your Home > Preview tools > All celebrations lists all 15 moments, one tap each, plus Play all. Owner review only, to be removed before the native app.',

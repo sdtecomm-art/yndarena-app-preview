@@ -8,7 +8,7 @@ import { byId } from './data/recipes.js';
 // tier: 'small' a soft chime, 'big' a fuller one with the rosemary laurel, 'grand' the year.
 export const ACHIEVEMENTS = {
   // v26 (owner): the first meal cooked, and each recipe made for the first time, as in ReciMe. Our own words.
-  'cooked-first': { group: 'Cooking', title: 'Well done, chef', sub: 'Your first meal cooked with Yndarena.', icon: 'cook', tier: 'big' },
+  'cooked-first': { group: 'Cooking', title: 'Beautifully done', sub: 'Your first meal cooked with Yndarena.', icon: 'cook', tier: 'big' },
   recipe: { group: 'Cooking', title: 'New in your kitchen', sub: 'You made this recipe for the first time.', icon: 'cook', tier: 'small' },
   week: { group: 'Weekly rhythm', title: 'This week counts', sub: 'A meal cooked at home this week.', icon: 'cook', tier: 'small' },
   'weeks-2': { group: 'Weekly rhythm', title: 'Two weeks in a row', sub: 'Cooking at home, two weeks running.', badge: '2', tier: 'small' },
