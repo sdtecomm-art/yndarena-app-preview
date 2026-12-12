@@ -604,7 +604,7 @@ export function CookedButton({ r }) {
 }
 
 // Words in a step that name an ingredient get the ingredient color, so the eye finds them while cooking (v21).
-const NOT_INGREDIENT = new Set(['boneless', 'skinless', 'fresh', 'large', 'small', 'medium', 'dried', 'ground', 'low', 'sodium', 'grated', 'plain', 'whole', 'baby', 'red', 'green', 'yellow', 'white', 'black', 'sweet', 'long', 'grain', 'extra', 'virgin', 'cup', 'can', 'jar', 'and', 'or', 'with', 'the', 'inch', 'oz', 'lb', 'neutral', 'italian', 'florets', 'leaves', 'shredded', 'frozen', 'canned', 'light', 'dark', 'mixed']);
+const NOT_INGREDIENT = new Set(['boneless', 'skinless', 'fresh', 'large', 'small', 'medium', 'dried', 'ground', 'low', 'sodium', 'grated', 'plain', 'whole', 'baby', 'red', 'green', 'yellow', 'white', 'black', 'sweet', 'long', 'grain', 'extra', 'virgin', 'cup', 'can', 'jar', 'and', 'or', 'with', 'the', 'inch', 'oz', 'lb', 'neutral', 'italian', 'florets', 'leaves', 'shredded', 'frozen', 'canned', 'light', 'dark', 'mixed', 'all', 'purpose', 'cold', 'warm', 'half', 'slices', 'sheet', 'sheets', 'top', 'short', 'mix', 'chunks', 'sticks', 'crisp', 'tenders', 'rolls', 'chops', 'bone', 'mini', 'flaky', 'heavy']);
 function ingredientWords(r) {
   const w = new Set();
   for (const x of r.ing) for (const word of x[2].toLowerCase().replace(/\(.*?\)/g, ' ').replace(/,.*$/, '').split(/[^a-z]+/)) if (word.length > 2 && !NOT_INGREDIENT.has(word)) w.add(itemKey(word));
