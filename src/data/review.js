@@ -3,6 +3,7 @@
 export const REVIEW = {
   updated: '2026-11-02',
   scope: [
+    'v27.1 (2026-12-12, owner): Drinks are in (owner: the app makes cooking life easier, drinks included). New Drinks meal type in Explore, a Drinks shortcut in Cook and Drink in Add to week. 10 drinks: grapefruit prosecco paloma, cherry vanilla cream Shirley, cranberry rosemary spritz, watermelon mint cooler, limoncello spritz, homemade orange and lemon-lime sodas, date and banana shake, chocolate milk, whipped strawberry milk. The ones with alcohol say so and give an alcohol-free swap. 151 recipes in all. Drinks icon pending from the owner (text only until then).',
     'v27 (2026-12-12, owner): 66 new recipes from the second recipe-app study (dish ideas only, text written from scratch; brand-named dishes renamed): 27 dinners, 5 lunches, 15 breakfasts, 16 snacks and starters, 3 desserts, now 141 in all. Each has nutrition per serving (USDA estimate). Photos pending from the owner (ChatGPT prompts sent). Drinks, near-duplicates of recipes we have and unclear dishes were left out.',
     'v26.4 (2026-12-12, owner): the first meal celebration reads Beautifully done (was Well done, chef, too close to ReciMe).',
     'v26.3 (2026-12-10, owner): Let’s get started has no Hide (Homes that hid it see it again). With all four done it reads You’re all set · All tasks complete, and only then offers Done, remove this. More space between Plan my week and Quick dinner / Use what I have.',

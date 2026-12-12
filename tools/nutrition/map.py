@@ -313,3 +313,33 @@ for k, u in {'fresh ginger, grated': {t:2}, 'dijon mustard': {t:5}, 'dill': {T:1
   'basil': {C:21, T:2.6}, 'arugula': {C:20}, 'chia seeds': {C:160}, 'creamy peanut butter': {T:16}, 'baking powder': {T:13.8},
   'ground cinnamon': {T:7.8}, 'parsley': {T:3.8}, 'marinara sauce (24 oz)': {C:250}, 'milk': {T:15}}.items():
     M[k][1].update(u)
+
+# v27 drinks (2026-12-12). Limoncello is not in SR Legacy: a 53-proof liqueur stands in. Prosecco uses white table wine.
+M.update({
+ 'fresh grapefruit juice': (r'^Grapefruit juice, pink, raw', {C:247}),
+ 'grapefruit': (r'^Grapefruit, raw, pink and red, all areas', {E:246}),
+ 'chilled prosecco (750 ml)': (r'^Alcoholic beverage, wine, table, white$', {'bottle':740}),
+ 'chilled prosecco': (r'^Alcoholic beverage, wine, table, white$', {C:236}),
+ 'coarse salt': (r'^Salt, table', {T:1}),  # rim salt, little is eaten
+ 'ice': (r'^Beverages, water, tap, drinking', {C:0}),
+ 'water': (r'^Beverages, water, tap, drinking', {C:237}),
+ 'sparkling water': (r'^Beverages, carbonated, club soda', {C:237}),
+ 'chilled lemon-lime soda': (r'^Beverages, carbonated, lemon-lime soda, no caffeine', {C:246}),
+ 'grenadine': (r'^Syrups, grenadine', {C:320}),
+ 'half-and-half': (r'^Cream, fluid, half and half', {C:242}),
+ 'maraschino cherries': (r'^Maraschino cherries, canned, drained', {E:5}),
+ 'cranberry juice': (r'^Cranberry juice, unsweetened', {C:253}),
+ 'orange juice': (r'^Orange juice, raw', {C:248}),
+ 'fresh orange juice': (r'^Orange juice, raw', {C:248}),
+ 'fresh cranberries': (r'^Cranberries, raw', {C:100}),
+ 'seedless watermelon, cubed': (r'^Watermelon, raw', {C:152}),
+ 'lime juice': (r'^Lime juice, raw', {T:15, C:242}),
+ 'limoncello': (r'^Alcoholic beverage, liqueur, coffee, 53 proof', {C:280}),
+ 'fresh basil or mint leaves': (r'^Spearmint, fresh', {E:0.5}),
+ 'orange zest': (r'^Orange peel, raw', {T:6}),
+ 'lemon and lime zest': (r'^Lemon peel, raw', {T:6}),
+ 'frozen ripe banana': (r'^Bananas, raw', {E:118}),
+ 'strawberries': (r'^Strawberries, raw', {C:152}),
+})
+for k, u in {'fresh rosemary': {'sprig': 1}, 'salt': {'pinch': 0.4}, 'lemon juice': {C:244}, 'medjool dates, pitted': {E:24}, 'unsweetened cocoa powder': {T:5.4}}.items():
+    M[k][1].update(u)

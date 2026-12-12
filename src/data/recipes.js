@@ -19,6 +19,7 @@
 import { MORE, TAGS } from './recipes-more.js';
 import { V27 } from './recipes-v27.js';
 import { V27B } from './recipes-v27b.js';
+import { V27C } from './recipes-v27c.js';
 
 export const AISLES = [
   ['P', 'Produce'], ['M', 'Meat & seafood'], ['D', 'Dairy & eggs'], ['B', 'Bakery'], ['A', 'Pantry'], ['F', 'Frozen'], ['S', 'Spices & oils'],
@@ -279,6 +280,7 @@ export const RECIPES = [
   // v27: dishes from the second recipe-app study (recipes-v27.js, recipes-v27b.js).
   ...V27.map(R),
   ...V27B.map(R),
+  ...V27C.map(R),
 ];
 for (const r of RECIPES) if (TAGS[r.id]) Object.assign(r, TAGS[r.id]);
 export const isDinner = (r) => (r.meal || ['dinner']).includes('dinner');

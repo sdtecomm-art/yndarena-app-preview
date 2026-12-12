@@ -7,7 +7,7 @@
 export const DIMS = [
   { id: 'meal', label: 'Meal type', art: 't-meal', options: [
     ['breakfast', 'Breakfast', 'x-breakfast'], ['lunch', 'Lunch', 'x-lunch'], ['dinner', 'Dinner', 'plate-served'],
-    ['snack', 'Snacks & starters', 'x-snack'], ['dessert', 'Dessert', 'x-dessert'],
+    ['snack', 'Snacks & starters', 'x-snack'], ['dessert', 'Dessert', 'x-dessert'], ['drink', 'Drinks', 'x-drink'],
   ] },
   { id: 'protein', label: 'Ingredients', art: 't-ingredients', options: [
     ['chicken', 'Chicken', 'x-chicken'], ['beef', 'Beef', 'x-beef'], ['pork', 'Pork', 'x-pork'], ['turkey', 'Turkey', 'x-turkey'],
@@ -78,6 +78,7 @@ export const POPULAR = [
   ['mealprep', 'Meal prep', 'x-mealprep', { occasion: ['mealprep'] }],
   ['kids', 'Kid-friendly', 'x-kids', { occasion: ['kids'] }],
   ['dessert', 'Dessert', 'x-dessert', { meal: ['dessert'] }],
+  ['drink', 'Drinks', 'x-drink', { meal: ['drink'] }],
 ];
 // Old quick filters (v21 links and saved state) mapped to the new selections.
 export const LEGACY = {
@@ -85,7 +86,7 @@ export const LEGACY = {
   nogluten: { diet: ['nogluten'] }, nodairy: { diet: ['nodairy'] }, fish: { protein: ['fish'] }, meat: { protein: ['chicken', 'beef', 'pork', 'turkey'] },
 };
 
-export const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snack'], ['dessert', 'Dessert']];
+export const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snack'], ['dessert', 'Dessert'], ['drink', 'Drink']];
 export const mealLabel = (k) => (MEALS.find((m) => m[0] === k) || [k, k])[1];
 
 // Time as people read it: hands-on minutes, plus the hours a slow cooker works alone.
