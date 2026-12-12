@@ -17,6 +17,8 @@
 // contains: gluten | dairy | egg | soy | fish | shellfish | peanut | treenut | sesame
 
 import { MORE, TAGS } from './recipes-more.js';
+import { V27 } from './recipes-v27.js';
+import { V27B } from './recipes-v27b.js';
 
 export const AISLES = [
   ['P', 'Produce'], ['M', 'Meat & seafood'], ['D', 'Dairy & eggs'], ['B', 'Bakery'], ['A', 'Pantry'], ['F', 'Frozen'], ['S', 'Spices & oils'],
@@ -274,6 +276,9 @@ export const RECIPES = [
     steps: ['Boil the noodles; rinse under cold water.', 'Whisk peanut butter, soy sauce, vinegar, maple syrup, ginger, garlic and 1/4 cup hot water.', 'Toss noodles, vegetables and sauce. Top with peanuts and green onions.'] }),
   // v22: breakfast, lunch, snacks, dessert and more dinners (recipes-more.js).
   ...MORE.map(R),
+  // v27: dishes from the second recipe-app study (recipes-v27.js, recipes-v27b.js).
+  ...V27.map(R),
+  ...V27B.map(R),
 ];
 for (const r of RECIPES) if (TAGS[r.id]) Object.assign(r, TAGS[r.id]);
 export const isDinner = (r) => (r.meal || ['dinner']).includes('dinner');

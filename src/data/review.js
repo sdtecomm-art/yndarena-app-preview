@@ -3,6 +3,7 @@
 export const REVIEW = {
   updated: '2026-11-02',
   scope: [
+    'v27 (2026-12-12, owner): 66 new recipes from the second recipe-app study (dish ideas only, text written from scratch; brand-named dishes renamed): 27 dinners, 5 lunches, 15 breakfasts, 16 snacks and starters, 3 desserts, now 141 in all. Each has nutrition per serving (USDA estimate). Photos pending from the owner (ChatGPT prompts sent). Drinks, near-duplicates of recipes we have and unclear dishes were left out.',
     'v26.4 (2026-12-12, owner): the first meal celebration reads Beautifully done (was Well done, chef, too close to ReciMe).',
     'v26.3 (2026-12-10, owner): Let’s get started has no Hide (Homes that hid it see it again). With all four done it reads You’re all set · All tasks complete, and only then offers Done, remove this. More space between Plan my week and Quick dinner / Use what I have.',
     'v26.2 (2026-12-10, owner): warm sounds, made in the app (no files): kitchen moments a rosewood marimba (grand adds a soft chord), board care a knock on wood and a water drop, family recipes a kalimba, gift dates a music box, gatherings two glasses and the marimba. All through a soft filter and a small room. Care: the board care test card stands out (violet) and sits apart from the Water test card.',
