@@ -1608,3 +1608,11 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .cel-review > summary::-webkit-details-marker { display: none; }
 .cel-review-all { display: block; margin: 6px 0 4px; font-size: 14px; }
 .cel-review-row { padding-left: 12px; }
+
+/* v28 (owner): Cook step by step at the top; prep opens the steps, each tagged with its board. */
+.cook-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.cook-top .cook-steps-btn { margin-top: 0; }
+.boards-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }
+.board-mini { display: block; height: 18px; width: auto; aspect-ratio: 1215 / 96; max-width: 46%; object-fit: cover; object-position: left center; border-radius: 4px 3px 3px 4px; }
+.step-board { display: block; height: 20px; width: auto; aspect-ratio: 1215 / 96; max-width: 100%; object-fit: cover; object-position: left center; border-radius: 4px 3px 3px 4px; margin: 2px 0 6px; }
+.cm-text .step-board { height: 26px; margin-bottom: 12px; }

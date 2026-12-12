@@ -638,6 +638,10 @@ export function Recipe({ params }) {
   const scale = people / r.servings;
   const boards = BOARD_ORDER.filter((b) => r.prep[b]?.length);
   const words = ingredientWords(r);
+  // v28 (owner): prep is no longer a block of its own. It opens the steps, in a safe order (vegetables, then cheese
+  // and bread, raw meat and fish last), each step tagged with the board it is done on.
+  const steps = [...boards.flatMap((b) => r.prep[b].map((text) => ({ board: b, text }))), ...(r.ways?.[way]?.steps || r.steps).map((text) => ({ text }))];
+  const stepView = (st, tag = true) => <>{st.board && tag && <img className="step-board" src={SPINE[st.board]} alt={`${BOARDS[st.board].name} board`} width="1215" height="96" decoding="async" />}<StepText text={st.text} words={words} /></>;
   return (
     <>
       <TopBar title="Recipe" right={<SaveButton id={r.id} />} />
@@ -658,8 +662,19 @@ export function Recipe({ params }) {
           </div>
         </div>
 
+        {/* v28 (owner): Cook step by step sits at the top, with the way to cook it when there are two. */}
+        <div className="cook-top">
+          {r.ways?.length > 1 && <div className="seg-mini" role="group" aria-label="How to cook it">
+            {r.ways.map((w, i) => <button key={w.label} aria-pressed={way === i} className={way === i ? 'is-on' : ''} onClick={() => setWay(i)}>{w.label}</button>)}
+          </div>}
+          <button className="cook-steps-btn" onClick={() => setCooking(true)}>{hasArt('cook-steps') ? <Art name="cook-steps" size={28} className="art-steam" /> : <Icon name="play" size={16} />} Cook step by step</button>
+        </div>
+
         <section className="recipe-sec">
           <div className="row-between"><h2 className="h2">Ingredients</h2><button className="link" onClick={() => setAdding(true)}><Icon name="plus" size={14} /> Add to Groceries</button></div>
+          {boards.length > 0 && <div className="boards-line" aria-label={`Boards: ${boards.map((b) => BOARDS[b].name).join(', ')}`}>
+            <span className="small muted">Boards</span>{boards.map((b) => <img key={b} className="board-mini" src={SPINE[b]} alt={`${BOARDS[b].name} board`} width="1215" height="96" decoding="async" />)}
+          </div>}
           {/* v22: ingredients in groups when the recipe has them ("For the sauce"), as cooks write them. */}
           {[...new Set(r.ing.map((x) => x[5] || ''))].map((grp) => (
             <div key={grp || 'main'}>
@@ -674,25 +689,8 @@ export function Recipe({ params }) {
         </section>
 
         <section className="recipe-sec">
-          <h2 className="h2">Prep with your boards</h2>
-          <div style={{ height: 8 }} />
-          {!boards.length && <p className="small muted">Nothing to cut for this one.</p>}
-          {boards.map((b) => (
-            <div key={b} className={'board-block is-' + b}>
-              <img className="board-spine" src={SPINE[b]} alt={`${BOARDS[b].name} board`} width="1215" height="96" decoding="async" />
-              <ul>{r.prep[b].map((t) => <li key={t}><StepText text={t} words={words} /></li>)}</ul>
-            </div>
-          ))}
-        </section>
-
-        <section className="recipe-sec">
-          <h2 className="h2">Steps</h2>
-          {/* v22: two ways to cook the same dish (Oven or Air fryer); the person picks theirs. */}
-          {r.ways?.length > 1 && <div className="seg-mini" role="group" aria-label="How to cook it" style={{ marginTop: 10 }}>
-            {r.ways.map((w, i) => <button key={w.label} aria-pressed={way === i} className={way === i ? 'is-on' : ''} onClick={() => setWay(i)}>{w.label}</button>)}
-          </div>}
-          <button className="cook-steps-btn" onClick={() => setCooking(true)}>{hasArt('cook-steps') ? <Art name="cook-steps" size={28} className="art-steam" /> : <Icon name="play" size={16} />} Cook step by step</button>
-          <ol className="step-list">{(r.ways?.[way]?.steps || r.steps).map((st) => <li key={st}><StepText text={st} words={words} /></li>)}</ol>
+          <h2 className="h2">Steps{r.ways?.length > 1 && <span className="small muted"> · {r.ways[way].label}</span>}</h2>
+          <ol className="step-list">{steps.map((st, i) => <li key={i}>{stepView(st, st.board !== steps[i - 1]?.board)}</li>)}</ol>
         </section>
 
         <NutritionCard id={r.id} />
@@ -702,7 +700,7 @@ export function Recipe({ params }) {
         <OffTabLink kind="gathering" style={{ marginTop: 22 }} title="Making this for friends?" sub="Plan it as a gathering and share who brings what" />
       </article>
       <div className="recipe-dock"><div className="grow"><CookedButton r={r} /></div><AddToWeek r={r} /></div>
-      <CookMode open={cooking} onClose={() => setCooking(false)} r={r} steps={r.ways?.[way]?.steps || r.steps} renderStep={(st) => <StepText text={st} words={words} />} />
+      <CookMode open={cooking} onClose={() => setCooking(false)} r={r} steps={steps} renderStep={(st) => stepView(st)} />
       <AddIngredientsSheet open={adding} onClose={() => setAdding(false)} r={r} lines={r.ing.map((x) => { const n = Math.round(x[0] * scale * 100) / 100; return [qtyText(n), unitText(n, x[1]), x[2]].filter(Boolean).join(' '); })} />
     </>
   );
