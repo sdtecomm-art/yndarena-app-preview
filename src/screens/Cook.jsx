@@ -112,7 +112,8 @@ export default function Cook() {
   const people = cookOf(user).prefs?.people || 4;
   const saved = Object.keys(savedOf(user)).map(byId).filter(Boolean);
   const prefs = { ...DEFAULT_PREFS, ...cookOf(user).prefs, maxTime: 999 };
-  const fitting = RECIPES.filter((r) => isDinner(r) && fits(r, prefs));
+  // The front page shows dishes that have their photo; new recipes join it once their photo arrives.
+  const fitting = RECIPES.filter((r) => isDinner(r) && fits(r, prefs) && r.photo);
   const ofDay = (fitting.length ? fitting : RECIPES)[dayIndex(today) % (fitting.length || RECIPES.length)];
   const inWeek = new Set((plan?.days || []).map((d) => d.id));
   const ideas = fitting.filter((r) => r.id !== ofDay.id && !inWeek.has(r.id) && !savedOf(user)[r.id]);

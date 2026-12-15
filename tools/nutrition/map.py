@@ -343,3 +343,93 @@ M.update({
 })
 for k, u in {'fresh rosemary': {'sprig': 1}, 'salt': {'pinch': 0.4}, 'lemon juice': {C:244}, 'medjool dates, pitted': {E:24}, 'unsweetened cocoa powder': {T:5.4}}.items():
     M[k][1].update(u)
+
+# v29 (2026-12-15): the 56 new recipes. Aliases reuse an existing match; new foods get their own SR Legacy match.
+def _al(new, old, units=None):
+    q, u = M[old]; M[new] = (q, {**u, **(units or {})})
+for new, old, units in [
+ ('all-purpose or bread flour','all-purpose flour',{C:125}), ('flour','all-purpose flour',{C:125, T:8}), ('flour or semolina','all-purpose flour',{T:8}),
+ ('baby gold potatoes','yukon gold potatoes',{}), ('basil leaves','basil',{C:24, E:0.5}), ('basil or parsley','parsley',{'bunch':60}),
+ ('beef chuck, in 2-inch chunks','beef chuck roast',{}), ('black peppercorns','black pepper',{t:2.3}), ('boneless skinless chicken breasts','boneless skinless chicken breast',{}),
+ ('boneless skinless chicken breasts or thighs','boneless skinless chicken thighs',{}), ('butter lettuce','head butter lettuce',{'head':163}),
+ ('cannellini beans (15 oz each)','cannellini beans (15 oz)',{}), ('capellini or angel hair','spaghetti',{}), ('carrot','carrots',{E:61}), ('celery','celery ribs',{'stalk':40}),
+ ('cheddar or swiss cheese','sliced cheddar',{'slice':21}), ('chilled ginger ale or sparkling water','sparkling water',{}), ('cilantro leaves','cilantro',{C:16}),
+ ('cocoa powder','unsweetened cocoa powder',{T:5.4}), ('cod or haddock fillets','cod fillets',{}), ('cod or other firm white fish fillets','cod fillets',{}),
+ ('cold water','water',{}), ('cornmeal','yellow cornmeal',{T:8.5}), ('cream cheese','cream cheese, softened',{}), ('cremini mushrooms','mushrooms',{}),
+ ('crushed tomatoes (14 oz)','crushed tomatoes (28 oz)',{'can':397}), ('crusty baguette','baguette',{E:250}), ('crusty bread','loaf crusty bread',{E:450}),
+ ('dark chocolate (dairy-free)','dark chocolate',{}), ('diced tomatoes (14 oz)','diced tomatoes (14.5 oz)',{'can':397}), ('dill pickle chips','dill pickles',{C:143}),
+ ('dill pickles, chopped','dill pickles',{T:9}), ('fresh dill','dill',{'sprig':1, T:0.6}), ('fresh ginger','fresh ginger, grated',{T:6}), ('fresh lemon juice','lemon juice',{C:244}),
+ ('fresh mint or cilantro','fresh mint',{T:1.6}), ('frozen corn, thawed','frozen corn',{C:145}), ('heads garlic','garlic',{E:40}),
+ ('heavy cream or coconut milk','heavy cream',{C:238}), ('heavy cream or milk','heavy cream',{C:238}), ('ice-cold beer or sparkling water','sparkling water',{}),
+ ('iceberg lettuce, shredded','shredded lettuce',{C:72}), ('italian seasoning','dried italian seasoning',{t:1}), ('jalapeños','jalapeño',{E:14}),
+ ('jasmine rice','long-grain white rice',{C:185}), ('short-grain or jasmine rice','short-grain rice',{C:200}), ('kosher salt','salt',{t:4.8, T:14.4}),
+ ('large russet potato (about 7 oz)','russet potatoes',{E:200}), ('medium russet potatoes (about 1 3/4 lb)','russet potatoes',{E:200}), ('lemons','lemon',{E:58}),
+ ('low-sodium chicken or vegetable broth','low-sodium chicken broth',{C:240}), ('marinara','marinara sauce (24 oz)',{C:250}), ('pizza sauce','marinara sauce (24 oz)',{C:250}),
+ ('mascarpone or cream cheese, softened','cream cheese, softened',{C:232}), ('mayonnaise or greek yogurt','mayonnaise',{C:220}),
+ ('medium shrimp, peeled and deveined','large shrimp, peeled and deveined',{}), ('raw shrimp, peeled and deveined','large shrimp, peeled and deveined',{}),
+ ('mixed white fish and salmon fillets','cod fillets',{}), ('naan','naan or flatbreads',{}), ('orecchiette or shells','spaghetti',{}), ('rigatoni','spaghetti',{}), ('rotini','spaghetti',{}),
+ ('spaghetti or linguine','spaghetti',{}), ('lasagna noodles','spaghetti',{E:22}), ('parsley leaves','parsley',{C:60}), ('pepper jack cheese, sliced','monterey jack cheese',{}),
+ ('pitted medjool dates','medjool dates, pitted',{C:147}), ('pizza dough, at room temperature','pizza dough',{}), ('plain greek yogurt or sour cream','plain greek yogurt',{C:245}),
+ ('ripe avocado','avocado',{}), ('rolled oats','old-fashioned rolled oats',{C:81}), ('romaine lettuce','head romaine lettuce',{'head':626}), ('rosemary','fresh rosemary',{'sprig':1}),
+ ('round rice paper sheets','rice paper wrappers',{}), ('salmon fillet, skin removed','skinless salmon fillets',{}), ('salsa','salsa (16 oz)',{C:259}), ('salsa or hot sauce','salsa (16 oz)',{T:16}),
+ ('sesame oil','toasted sesame oil',{t:4.5}), ('shaved dark chocolate','dark chocolate',{T:5}), ('shelled edamame','frozen shelled edamame',{C:155}), ('shredded cabbage','napa cabbage',{C:76}),
+ ('slider rolls, in one slab','soft sweet dinner rolls (1 pack)',{E:28}), ('small pickling cucumbers','cucumber',{}), ('small yellow onion','yellow onion',{E:70}),
+ ('soy sauce','low-sodium soy sauce',{T:16}), ('soy sauce or 1/2 tsp salt','low-sodium soy sauce',{T:16}), ('thai red curry paste','red curry paste',{}),
+ ('thin rice vermicelli','rice vermicelli noodles',{}), ('toasted sesame seeds','sesame seeds',{T:9}), ('tomato','tomatoes',{E:123}), ('turmeric','ground turmeric',{t:3}),
+ ('white fish fillets, cod or haddock (6 oz each)','cod fillets',{E:170}), ('white fish fillets, cod or halibut (5 oz each)','cod fillets',{E:142}), ('white fish fillets, cod or halibut (6 oz each)','cod fillets',{E:170}),
+ ('whole-grain or dijon mustard','dijon mustard',{C:250}), ('yellow onions','yellow onion',{E:110}), ('fresh sage','dried sage',{T:0.7}), ('honey or sugar','honey',{C:339}),
+ ('fresh berries','mixed berries',{C:144}), ('cut vegetables for dipping','carrots and celery sticks',{C:120}), ('bone-in chicken leg quarters or thighs','chicken drumsticks',{}),
+ ('lemon zest','orange zest',{t:2}), ('provolone','sliced cheddar',{'slice':21}), ('turkey pepperoni','mini pepperoni slices',{}), ('pepperoni slices','mini pepperoni slices',{}),
+ ('italian turkey sausage, casings removed','ground turkey',{}), ('garlic and herb soft cheese','cream cheese, softened',{}), ('frozen pearl onions','yellow onion',{C:140}),
+]: _al(new, old, units)
+_al('spring roll wrappers (wheat)', 'wonton wrappers', {E:15})
+M.update({
+ 'bay leaves': (r'^Spices, bay leaf', {E:0.2}),
+ 'brown rice': (r'^Rice, brown, long-grain, raw', {C:185}),
+ 'buttermilk': (r'^Milk, buttermilk, fluid, cultured, lowfat', {C:245}),
+ 'chili oil': (r'^Oil, sesame, salad or cooking', {T:13.6}),
+ 'chipotle in adobo, minced': (r'^Peppers, jalapeno, canned, solids and liquids', {T:15}),
+ 'chocolate protein powder': (r'^Beverages, Protein powder whey based', {'scoop':32}),
+ 'cold brewed coffee': (r'^Beverages, coffee, brewed, prepared with tap water$', {C:237}),
+ 'cooked beet, chopped': (r'^Beets, cooked, boiled, drained', {C:170}),
+ 'deli ham': (r'^Ham, sliced, regular', {}),
+ 'dry red wine': (r'^Alcoholic beverage, wine, table, red$', {C:236}),
+ 'egg yolk': (r'^Egg, yolk, raw, fresh', {E:17}),
+ 'focaccia or ciabatta (about 8 inches)': (r'^Bread, italian$', {E:340}),
+ 'frozen puff pastry (2 sheets), thawed': (r'^Puff pastry, frozen, ready-to-bake$', {'package':490}),
+ 'fully cooked bone-in spiral-sliced ham': (r'^Ham, sliced, regular', {}),
+ 'genoa salami': (r'^Salami, Italian, pork', {}),
+ 'ground cloves': (r'^Spices, cloves, ground', {t:2.1}),
+ 'italian sausage, casings removed': (r'^Sausage, Italian, pork, mild, raw', {}),
+ 'leek': (r'^Leeks, \(bulb and lower leaf-portion\), raw', {E:89}),
+ 'liquid egg whites': (r'^Egg, white, raw, fresh', {C:243}),
+ 'marinated artichoke hearts (12 oz)': (r'^Artichokes, \(globe or french\), frozen, unprepared', {'jar':200}),
+ 'mortadella, thinly sliced': (r'^Mortadella, beef, pork', {}),
+ 'mustard seeds': (r'^Spices, mustard seed, ground', {t:2}),
+ 'onion powder': (r'^Spices, onion powder', {t:2.4}),
+ 'pepperoncini, sliced': (r'^Peppers, hot pickled, canned', {C:136}),
+ 'pickle relish': (r'^Pickle relish, sweet', {T:15}),
+ 'pineapple juice': (r'^Pineapple juice, canned or bottled, unsweetened, without added ascorbic acid', {C:250}),
+ 'pineapple rings (20 oz)': (r'^Pineapple, canned, juice pack, drained', {'can':340}),
+ 'raspberries': (r'^Raspberries, raw', {C:123}),
+ 'red enchilada sauce (19 oz)': (r'^Sauce, enchilada, red', {'can':539}),
+ 'red lentils': (r'^Lentils, pink or red, raw', {C:192}),
+ 'roasted red peppers (12 oz), drained': (r'^Peppers, sweet, red, canned, solids and liquids', {'jar':300}),
+ 'sun-dried tomatoes, chopped': (r'^Tomatoes, sun-dried, packed in oil, drained', {C:110}),
+ 'sweet chili sauce': (r'^Sauce, sweet and sour, prepared-from-recipe', {C:250}),
+ 'sweetened condensed milk': (r'^Milk, canned, condensed, sweetened', {C:306}),
+ 'tartar sauce': (r'^Salad dressing, mayonnaise type, regular, with salt', {C:235}),
+ 'tortilla chips': (r'^Snacks, tortilla chips, plain, white corn', {C:26}),
+ 'white miso': (r'^Miso$', {T:17}),
+ 'white vinegar': (r'^Vinegar, distilled', {C:238}),
+ 'whole turkey, fully thawed': (r'^Turkey, whole, meat and skin, raw', {}),
+})
+# Bone-in weights: the edible share follows USDA refuse percentages (turkey about 30% bone, bone-in ham about 15%).
+# Deep frying: about 1/4 cup oil is absorbed per pound of battered fish (an assumption; USDA has no absorption figure).
+M['whole turkey, fully thawed'][1]['lb'] = 453.6 * 0.7
+M['fully cooked bone-in spiral-sliced ham'][1]['lb'] = 453.6 * 0.85
+_al('neutral oil, for frying', 'neutral oil', {C: 9})
+for k, u in {'brown sugar': {t:4.6}, 'powdered sugar': {T:7.5}, 'unsweetened cocoa powder': {t:1.8}, 'garam masala': {t:2}, 'ground cumin': {T:6}, 'smoked paprika': {T:6.8},
+             'cilantro': {C:16}, 'grated parmesan': {T:5}, 'sugar': {t:4.2}, 'baby bok choy': {E:120}, 'cornstarch': {C:128}, 'broccoli florets': {C:91}}.items():
+    M[k][1].update(u)
+M['bone-in chicken leg quarters or thighs'][1]['lb'] = 453.6 * 0.7

@@ -20,6 +20,10 @@ import { MORE, TAGS } from './recipes-more.js';
 import { V27 } from './recipes-v27.js';
 import { V27B } from './recipes-v27b.js';
 import { V27C } from './recipes-v27c.js';
+import { V29A } from './recipes-v29a.js';
+import { V29B } from './recipes-v29b.js';
+import { V29C } from './recipes-v29c.js';
+import { V29D } from './recipes-v29d.js';
 
 export const AISLES = [
   ['P', 'Produce'], ['M', 'Meat & seafood'], ['D', 'Dairy & eggs'], ['B', 'Bakery'], ['A', 'Pantry'], ['F', 'Frozen'], ['S', 'Spices & oils'],
@@ -281,6 +285,11 @@ export const RECIPES = [
   ...V27.map(R),
   ...V27B.map(R),
   ...V27C.map(R),
+  // v29: 56 dishes picked by saves from the owner's recipe-app videos (recipes-v29a..d.js).
+  ...V29A.map(R),
+  ...V29B.map(R),
+  ...V29C.map(R),
+  ...V29D.map(R),
 ];
 for (const r of RECIPES) if (TAGS[r.id]) Object.assign(r, TAGS[r.id]);
 export const isDinner = (r) => (r.meal || ['dinner']).includes('dinner');

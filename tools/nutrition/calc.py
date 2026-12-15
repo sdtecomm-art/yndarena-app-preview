@@ -12,7 +12,7 @@ W={'lb':453.6,'oz':28.35}
 rec={}; flags=[]
 for rid,serv,qty,unit,name in [x[:5] for x in ings]:
     k=name.lower(); u=unit or 'ea'
-    g=W.get(u) or M[k][1].get(u)
+    g=M[k][1].get(u); g=W.get(u) if g is None else g
     if g is None: flags.append((rid,k,u)); continue
     if qty is None: continue
     grams=qty*g; n=per[ids[k]]
