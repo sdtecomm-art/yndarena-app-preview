@@ -68,7 +68,7 @@ export function NutritionCard({ id }) {
       </div>
       <button className="link" style={{ marginTop: 10 }} onClick={() => setMore(!more)} aria-expanded={more}>{more ? 'Less' : 'Fiber, saturated fat and sodium'}</button>
       {more && <ul className="nut-more"><li>Fiber <strong>{n.fiber} g</strong></li><li>Saturated fat <strong>{n.satfat} g</strong></li><li>Sodium <strong>{n.sodium} mg</strong></li></ul>}
-      <p className="small muted" style={{ marginTop: 10 }}>An estimate from USDA FoodData Central. It changes with brands and how much each person serves. One serving is the whole recipe divided by the servings it makes.</p>
+      <p className="small muted" style={{ marginTop: 10 }}>An estimate from USDA FoodData Central.</p>
     </section>
   );
 }
