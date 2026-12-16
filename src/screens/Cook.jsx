@@ -13,6 +13,7 @@ import spineM from '../media/product/yndarena-board-spine-m.webp';
 import spineV from '../media/product/yndarena-board-spine-v.webp';
 import spineC from '../media/product/yndarena-board-spine-c.webp';
 
+import { COST } from '../data/cost.js';
 import { NutritionCard, CookedLog, RateSheet, AddIngredientsSheet, CookMode } from './RecipeExtras.jsx';
 import { DIMS, DIM, POPULAR, LEGACY, matchSel, selCount, optLabel, timeText, MEALS, mealLabel } from '../data/explore.js';
 
@@ -248,19 +249,69 @@ function FilterSheet({ dim, sel, onClose, onApply }) {
   );
 }
 
-function RecipeRow({ r, onOpen, right }) {
+function RecipeRow({ r, onOpen, right, cost }) {
   return (
     <button className="cook-row" onClick={onOpen}>
       <span className={'cook-dot is-' + r.diet} aria-hidden="true" />
       <span className="grow">
         <span className="cook-row-t">{r.name}</span>
-        <span className="cook-row-s">{r.family ? `Family recipe${r.time ? ` · ${r.time} min` : ''}` : timeText(r)}</span>
+        <span className="cook-row-s">{r.family ? `Family recipe${r.time ? ` · ${r.time} min` : ''}` : timeText(r)}{cost && COST[r.id] != null ? ` · about ${money(COST[r.id])} a serving` : ''}</span>
       </span>
       {right || <Icon name="chevron" size={16} />}
     </button>
   );
 }
 
+// v30 (owner, 2026-12-16): estimated cost per serving, like the meal-plan apps the owner studied. National average
+// retail prices (BLS, USDA ERS), priced by the amount each recipe uses. An estimate, never a store price.
+export const money = (v) => '$' + v.toFixed(2);
+function PriceSheet({ open, onClose }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="How we price">
+      <div className="price-how">
+        <p>These are estimates, not store prices. Your store and where you live will change them.</p>
+        <p>Prices are US national averages: BLS average retail prices (November 2026) for meat, eggs, dairy, flour, rice, pasta, bread, sugar and some fruits and vegetables, and USDA averages for the other fruits and vegetables (2023).</p>
+        <p>We price the amount each recipe uses, per serving, not the whole package you buy.</p>
+        <p>Pantry staples you probably have, like spices, oil, vinegar, sauces, broth, baking basics, honey and syrups, aren’t counted.</p>
+        <p>When an item has no national price, we use the closest one in the same food group, like cheddar for other cheeses or chicken breast for thighs.</p>
+        <p>Fish, shellfish, nuts, chocolate and tofu have no national average price, so dishes where they matter show no cost.</p>
+      </div>
+    </Sheet>
+  );
+}
+export function CostLine({ id, people }) {
+  const [how, setHow] = useState(false);
+  const c = COST[id];
+  if (c == null) return null;
+  return (
+    <>
+      <button className="cost-line small" onClick={() => setHow(true)}>
+        About <strong>{money(c)}</strong> a serving · {money(c * people)} for {people} <span className="cost-est">Estimate <Icon name="info" size={13} /></span>
+      </button>
+      <PriceSheet open={how} onClose={() => setHow(false)} />
+    </>
+  );
+}
+function WeekCost({ plan, people }) {
+  const [how, setHow] = useState(false);
+  const ids = plan.days.flatMap((d) => [d.id, ...(d.more || []).map((m) => m.id)]).filter(Boolean);
+  const priced = ids.filter((id) => COST[id] != null);
+  if (!priced.length) return null;
+  const total = priced.reduce((a, id) => a + COST[id] * people, 0);
+  const avg = total / (priced.length * people);
+  const missing = ids.length - priced.length;
+  return (
+    <div className="week-cost">
+      <div className="row-between">
+        <div><div className="wc-k">Weekly average</div><div className="wc-v">{money(avg)} <span>a serving</span></div></div>
+        <div className="wc-tot"><strong>{money(total)}</strong><span>{priced.length} {priced.length === 1 ? 'dish' : 'dishes'} · {people} {people === 1 ? 'person' : 'people'}</span></div>
+      </div>
+      <p className="small wc-note">Estimate from national average prices. Pantry staples not counted.{missing > 0 ? ` ${missing} ${missing === 1 ? 'dish has' : 'dishes have'} no price yet (fish and shellfish have no national price).` : ''}</p>
+      <button className="link small" onClick={() => setHow(true)}>How we price</button>
+      <PriceSheet open={how} onClose={() => setHow(false)} />
+    </div>
+  );
+}
 function WeekPlan({ plan, people }) {
   const { updateUser, today, user } = useStore();
   const nav = useNav();
@@ -287,6 +338,7 @@ function WeekPlan({ plan, people }) {
       <div className="row-between" style={{ marginTop: 18 }}>
         <div className="section-label"><span>This week</span></div>
       </div>
+      <WeekCost plan={plan} people={people} />
       <div className="cook-rows">
         {plan.days.map((d, i) => {
           const r = byId(d.id); const date = fromIso(d.date);
@@ -294,7 +346,7 @@ function WeekPlan({ plan, people }) {
           return (
             <div key={d.date} className={'cook-night' + (isToday ? ' is-today' : '')}>
               <div className="cook-day"><span>{isToday ? 'Tonight' : DOW[date.getUTCDay()]}</span><small>{date.getUTCDate()}</small></div>
-              {r ? <RecipeRow r={r} onOpen={() => nav.push('recipe', { id: r.id, people })} right={<span />} /> : <button className="cook-row is-empty grow" onClick={() => setSwapIdx(i)}>Open night. Pick a dinner</button>}
+              {r ? <RecipeRow r={r} cost onOpen={() => nav.push('recipe', { id: r.id, people })} right={<span />} /> : <button className="cook-row is-empty grow" onClick={() => setSwapIdx(i)}>Open night. Pick a dinner</button>}
               {r && cookedOn(user, d.date, r.id)
                 ? <span className="cook-done" aria-label="Cooked"><Icon name="check" size={18} /></span>
                 : <button className="cook-swap" aria-label={`Swap ${DOW_LONG[date.getUTCDay()]}’s dinner`} onClick={() => setSwapIdx(i)}><Icon name="shuffle" size={18} /></button>}
@@ -317,7 +369,7 @@ function WeekPlan({ plan, people }) {
             <>
               {opts.length > 1 && <Button block variant="ghost" icon="shuffle" onClick={() => swap(swapIdx)}>Surprise me</Button>}
               <div className="section-label" style={{ marginTop: opts.length > 1 ? 18 : 0 }}><span>Dinners that fit · {opts.length}</span></div>
-              {opts.length ? <div className="cook-rows">{opts.map((r) => <RecipeRow key={r.id} r={r} onOpen={() => useFamily(swapIdx, r.id)} right={<span />} />)}</div>
+              {opts.length ? <div className="cook-rows">{opts.map((r) => <RecipeRow key={r.id} r={r} cost onOpen={() => useFamily(swapIdx, r.id)} right={<span />} />)}</div>
                 : <><p className="small" style={{ marginTop: 4 }}>Every dinner that fits your choices is already in your week.</p>
                   <Button block variant="ghost" small onClick={() => { setSwapIdx(null); nav.push('cook-setup'); }}>Change your choices</Button></>}
             </>
@@ -662,6 +714,7 @@ export function Recipe({ params }) {
             <button onClick={() => setPeople(Math.min(12, people + 1))} aria-label="More servings"><Icon name="plus" size={18} /></button>
           </div>
         </div>
+        <CostLine id={r.id} people={people} />
 
         {/* v28 (owner): Cook step by step sits at the top, with the way to cook it when there are two. */}
         <div className="cook-top">

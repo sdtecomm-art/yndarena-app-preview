@@ -1616,3 +1616,17 @@ button.cook-row.is-empty { font: inherit; font-size: 15px; cursor: pointer; }
 .board-mini { display: block; height: 18px; width: auto; aspect-ratio: 1215 / 96; max-width: 46%; object-fit: cover; object-position: left center; border-radius: 4px 3px 3px 4px; }
 .step-board { display: block; height: 20px; width: auto; aspect-ratio: 1215 / 96; max-width: 100%; object-fit: cover; object-position: left center; border-radius: 4px 3px 3px 4px; margin: 2px 0 6px; }
 .cm-text .step-board { height: 26px; margin-bottom: 12px; }
+
+/* v30: estimated cost per serving */
+.week-cost { margin: 10px 0 14px; padding: 14px 16px; border-radius: 16px; background: var(--c-cream); border: 1px solid var(--c-line); }
+.week-cost .wc-k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--c-taupe); }
+.week-cost .wc-v { font-size: 26px; color: var(--c-violet-ink); margin-top: 2px; }
+.week-cost .wc-v span { font-size: 14px; color: var(--c-taupe); }
+.week-cost .wc-tot { text-align: right; display: flex; flex-direction: column; }
+.week-cost .wc-tot strong { font-size: 18px; color: var(--c-black); }
+.week-cost .wc-tot span { font-size: 12.5px; color: var(--c-taupe); }
+.week-cost .wc-note { margin: 10px 0 6px; color: var(--c-taupe); }
+.cost-line { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 10px; padding: 0; background: none; border: 0; color: var(--c-brown); text-align: left; cursor: pointer; }
+.cost-line strong { color: var(--c-violet-ink); }
+.cost-est { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; color: var(--c-violet); text-decoration: underline; text-underline-offset: 2px; }
+.price-how p { margin: 0 0 12px; line-height: 1.5; color: var(--c-brown); }
