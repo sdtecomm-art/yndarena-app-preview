@@ -546,7 +546,8 @@ export function CookSetup() {
   const days = next7(today);
   const prevDays = activePlan(user, today)?.days.map((d) => d.date);
   const [picked, setPicked] = useState(() => new Set(prevDays || days.filter((d) => d.getUTCDay() >= 1 && d.getUTCDay() <= 5).map(iso)));
-  const prefs = { people, diet, avoid, maxTime, gear };
+  const [maxCost, setMaxCost] = useState(prev.maxCost || 0);
+  const prefs = { people, diet, avoid, maxTime, gear, maxCost };
   const pool = RECIPES.filter((r) => isDinner(r) && fits(r, prefs)).length;
   const toggleDay = (k) => setPicked((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const toggleAvoid = (a) => setAvoid((s) => (s.includes(a) ? s.filter((x) => x !== a) : [...s, a]));
@@ -617,6 +618,11 @@ export function CookSetup() {
             <button onClick={() => { const v = Math.min(180, customMin + 5); setCustomMin(v); setMaxTime(v); }} aria-label="More minutes"><Icon name="plus" size={18} /></button>
           </div>
         )}
+        <div className="g-q">Budget per serving</div>
+        <div className="g-types">
+          {[[0, 'Any'], [2, 'Up to $2'], [3, 'Up to $3'], [4, 'Up to $4']].map(([v, l]) => <Chip key={v} active={maxCost === v} onClick={() => setMaxCost(v)}>{l}</Chip>)}
+        </div>
+        <p className="small muted" style={{ marginTop: 8 }}>{maxCost ? 'Estimated from national average prices. Dishes without a price, like fish, are left out.' : 'Estimated from national average prices, not your store.'}</p>
         {!useWeek && pool < dates.length && <p className="small" style={{ marginTop: 18 }}>Only {pool} {pool === 1 ? 'dinner fits' : 'dinners fit'}. The other {dates.length - pool} {dates.length - pool === 1 ? 'night stays' : 'nights stay'} open for a family recipe, or loosen a filter.</p>}
         <Button block style={{ marginTop: 10 }} disabled={!dates.length || (!pool && !useWeek)} onClick={make}>{!dates.length ? 'Pick at least one night' : useWeek ? `Repeat it on ${dates.length} ${dates.length === 1 ? 'night' : 'nights'}` : pool < dates.length ? `Plan ${pool} of ${dates.length} nights` : `Plan ${dates.length} ${dates.length === 1 ? 'dinner' : 'dinners'}`}</Button>
       </div>

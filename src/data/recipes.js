@@ -24,6 +24,7 @@ import { V29A } from './recipes-v29a.js';
 import { V29B } from './recipes-v29b.js';
 import { V29C } from './recipes-v29c.js';
 import { V29D } from './recipes-v29d.js';
+import { COST } from './cost.js';
 
 export const AISLES = [
   ['P', 'Produce'], ['M', 'Meat & seafood'], ['D', 'Dairy & eggs'], ['B', 'Bakery'], ['A', 'Pantry'], ['F', 'Frozen'], ['S', 'Spices & oils'],
@@ -323,6 +324,8 @@ export function fits(r, prefs) {
   if (r.needs && prefs.gear && !prefs.gear.includes(r.needs)) return false;
   if (!DIET_OK[prefs.diet || 'all'].includes(r.diet)) return false;
   if (r.time > (prefs.maxTime || 999)) return false;
+  // v30 (owner): budget per serving. A dish without an estimated cost can't be shown to fit, so it is left out.
+  if (prefs.maxCost && !(COST[r.id] <= prefs.maxCost)) return false;
   for (const a of prefs.avoid || []) {
     if (r.protein === a || r.contains.includes(a)) return false;
     if (a === 'fish' && r.protein === 'fish') return false;
